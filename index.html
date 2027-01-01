@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GTA Homs — سوريا v3 | MEM SYR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#eee;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font-family:inherit;background:#1c1c1c;color:#eee;border:2px solid #666;cursor:pointer}
+button:active,button.on{background:#444;color:#fff;border-color:#bbb}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;z-index:5;padding:14px;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.72))}
+#menu h1{font-size:clamp(36px,8vw,66px);letter-spacing:2px;color:#f2f2f2;text-shadow:0 4px 0 #333,0 8px 24px #000}
+.sub{font-size:17px;font-weight:700;background:rgba(20,20,20,.78);padding:6px 16px;border-radius:20px;border:1px solid #555}
+#carpick{display:flex;align-items:center;gap:12px;background:rgba(20,20,20,.78);padding:9px 16px;border-radius:16px;border:1px solid #555}
+#carpick button{font-size:26px;width:48px;height:48px;border-radius:50%}
+#carname{font-size:27px;font-weight:900;min-width:210px}
+#carinfo{font-size:13.5px;color:#ccc}
+.big{font-size:24px;font-weight:900;padding:12px 50px;border-radius:14px;border:3px solid #999;background:#222;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.chip{font-size:14.5px;font-weight:700;padding:8px 15px;border-radius:11px}
+.chip.on{background:#555;border-color:#ddd}
+#keys{font-size:12.5px;line-height:1.8;background:rgba(20,20,20,.72);padding:6px 14px;border-radius:12px;border:1px solid #444;max-width:96vw}
+#touch{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
+body.playing #touch{display:block}body.no-touch #touch{display:none!important}
+.tbtn{position:absolute;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ width:72px;height:72px;border-radius:50%;border:3px solid #777;background:radial-gradient(circle at 35% 30%,#4a4a4a,#141414 70%);
+ color:#f0f0f0;font-weight:900;font-size:15px;text-shadow:0 2px 3px #000;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 2px 6px rgba(255,255,255,.25)}
+.tbtn small{display:block;font-size:9.5px;color:#bbb}
+.tbtn.on,.tbtn:active{transform:scale(.92);background:radial-gradient(circle at 35% 30%,#777,#2a2a2a 72%);color:#fff}
+.tbtn.ped{width:90px;height:90px;font-size:18px}.tbtn.small{width:54px;height:54px;font-size:12px;border-width:2px}
+#btnGas{right:16px;bottom:20px}#btnBrk{right:120px;bottom:14px}#btnHB{right:128px;bottom:118px;width:62px;height:62px}
+#btnAct{right:24px;bottom:130px}#btnExit{right:222px;bottom:30px;width:64px;height:64px;font-size:12px}
+#btnHorn{right:232px;bottom:110px}#btnGearUp{right:222px;bottom:176px;width:60px;height:60px;font-size:20px}
+#btnGearDn{right:128px;bottom:192px;width:60px;height:60px;font-size:20px}
+#btnMap{right:14px;top:118px}#btnCam{right:80px;top:118px}#btnTech{right:146px;top:118px}
+#joy{position:absolute;left:20px;bottom:92px;width:130px;height:130px;border-radius:50%;pointer-events:auto;touch-action:none;
+ border:3px solid #777;background:radial-gradient(circle,rgba(40,40,40,.35),rgba(15,15,15,.65));box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+ border:3px solid #999;background:radial-gradient(circle at 35% 30%,#5a5a5a,#161616 72%)}
+#mapui{position:absolute;inset:auto 12px 12px auto;z-index:6;display:none;gap:8px}
+body.mapopen #mapui{display:flex}
+#mapui button{width:56px;height:56px;border-radius:50%;font-size:20px;font-weight:900}
+#err{position:absolute;bottom:6px;left:8px;color:#ccc;font-size:12px;z-index:9}
+</style></head><body>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="touch">
+ <div id="joy"><div id="joyKnob"></div></div>
+ <button class="tbtn ped" id="btnGas">دعسة<small>GAS</small></button>
+ <button class="tbtn ped" id="btnBrk">بريك<small>BRK</small></button>
+ <button class="tbtn" id="btnHB">جلانط<small>HB</small></button>
+ <button class="tbtn" id="btnAct">فعل<small>ACT</small></button>
+ <button class="tbtn" id="btnExit">انزل<small>EXIT</small></button>
+ <button class="tbtn small" id="btnHorn">زمور</button>
+ <button class="tbtn" id="btnGearUp">＋<small>قير</small></button>
+ <button class="tbtn" id="btnGearDn">－<small>قير</small></button>
+ <button class="tbtn small" id="btnMap">خريطة</button>
+ <button class="tbtn small" id="btnCam">كاميرا</button>
+ <button class="tbtn small" id="btnTech">تقنيات</button>
+</div>
+<div id="mapui">
+ <button id="mapPlus">＋</button><button id="mapMinus">－</button>
+ <button id="mapLevel">مستوى</button><button id="mapClose">✕</button>
+</div>
+<div id="menu">
+ <h1>GTA HOMS</h1>
+ <div class="sub">سوريا v3 — من درعا للقامشلي 25 دقيقة • ابدأ من حمص • MEM SYR</div>
+ <div id="carpick"><button id="carPrev">‹</button><div><div id="carname">ددسن</div><div id="carinfo"></div></div><button id="carNext">›</button></div>
+ <div class="row">
+  <button class="chip on" id="optManual">قير عادي</button><button class="chip" id="optAuto">قير أوتوماتيك</button>
+  <button class="chip on" id="optQuality">جودة: عالية</button><button class="chip on" id="optSound">الصوت: شغال</button>
+  <button class="chip on" id="optTouch">الأزرار: شغالة</button>
+ </div>
+ <button class="big" id="btnStart">ابدأ من حمص</button>
+ <div id="keys">WASD/أسهم قيادة ومشي • E/+ قير أعلى • Q/− قير أقل • R ريوس • مسافة جلانط • F نزول/ركوب • Y فعل • C كاميرا • M خريطة (3 مستويات: سحب وتكبير ونقرة = هدف) • H زمور • L لمبات • G محطة • T سطحة • اسحب الشاشة لتدوير الكاميرا وتثبت وانت واقف</div>
+</div>
+<div id="err"></div></div>
+<script>
+"use strict";
+/* ===== GTA Homs v3 سوريا — ملف واحد Canvas =====
+   حساب الضغط: 1° خط طول = 7200م لعب (الحقيقي ~91كم => ضغط ~12.6x)
+   و1° خط عرض = 8000م لعب (الحقيقي ~111كم => ضغط ~13.9x).
+   طريق درعا-دمشق-حمص-حماة-حلب (M5) + حلب-الرقة-الحسكة-القامشلي
+   طوله باللعبة يحسبه الكود ROUTE_KM، وبسرعة كروز 160 كم/سا
+   الوقت = ROUTE_KM/160 ساعة ≈ 25 دقيقة (القيمة الدقيقة بالواجهة). */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=960,H=540,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<700?1.4:1.8);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,dist2=(x1,z1,x2,z2)=>{const dx=x2-x1,dz=z2-z1;return dx*dx+dz*dz;};
+function hash(x,z){let n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n);}
+function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);
+ return lerp(lerp(hash(xi,zi),hash(xi+1,zi),u),lerp(hash(xi,zi+1),hash(xi+1,zi+1),u),v);}
+function fbm(x,z,o){let s=0,a=.5,f=1;for(let i=0;i<(o||4);i++){s+=a*vnoise(x*f,z*f);f*=2.03;a*=.5;}return s;}
+/* Erosion Noise: قنوات وديان حادة (ridged) تحفر سفوح الجبال */
+function erosion(x,z){const r1=1-Math.abs(2*fbm(x,z,4)-1),r2=1-Math.abs(2*fbm(x*2.7+9,z*2.7+3,3)-1);
+ return{ridge:Math.pow(r1,1.6),channel:Math.pow(r2,7)};}
+const SX=7200,SY=8000,LON0=38.9,LAT0=35.0;
+const ll=(lon,lat)=>[(lon-LON0)*SX,(LAT0-lat)*SY];
+const toLL=(x,z)=>[x/SX+LON0,LAT0-z/SY];
+const SYRIA=[[35.72,36.65],[36.35,36.78],[36.85,36.72],[37.05,36.85],[37.7,36.83],[38.5,36.84],[39.3,36.72],[40.05,36.83],[40.9,37.08],[41.65,37.3],[42.35,37.32],[42.18,36.9],[41.9,36.35],[41.25,35.85],[40.95,35.0],[40.95,34.45],[39.8,33.9],[38.8,33.35],[37.9,32.35],[37.0,32.05],[36.6,32.25],[36.05,32.55],[35.85,33.05],[35.82,33.4],[36.08,33.85],[36.42,34.18],[36.6,34.55],[36.32,34.82],[36.05,34.62],[35.95,34.63],[35.87,34.89],[35.9,35.18],[35.92,35.36],[35.79,35.53],[35.72,35.95],[35.7,36.3]];
+function inSyria(lon,lat){let c=false;for(let i=0,j=SYRIA.length-1;i<SYRIA.length;j=i++){const xi=SYRIA[i][0],yi=SYRIA[i][1],xj=SYRIA[j][0],yj=SYRIA[j][1];
+ if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c;}return c;}
+function coastLon(lat){const c=[[34.6,35.95],[34.89,35.87],[35.18,35.9],[35.36,35.92],[35.53,35.79],[35.95,35.72],[36.3,35.7],[36.65,35.72]];
+ if(lat<=c[0][0])return c[0][1];for(let i=1;i<c.length;i++)if(lat<=c[i][0]){const t=(lat-c[i-1][0])/(c[i][0]-c[i-1][0]);return lerp(c[i-1][1],c[i][1],t);}return 35.72;}
+const CITIES=[
+["حمص",36.72,34.73,980,3,[92,84,88]],["حماة",36.76,35.13,680,3,[150,128,100]],
+["طرطوس",35.89,34.89,640,3,[196,182,158]],["اللاذقية",35.79,35.53,700,3,[200,186,160]],
+["دمشق",36.29,33.51,950,3,[178,158,128]],["حلب",37.13,36.20,950,3,[172,150,118]],
+["إدلب",36.63,35.93,560,2,[168,146,112]],["عفرين",36.87,36.51,420,2,[160,140,108]],
+["درعا",36.10,32.62,560,2,[120,104,92]],["السويداء",36.57,32.71,470,2,[88,82,86]],
+["تدمر",38.27,34.55,470,2,[196,168,122]],["الرقة",39.01,35.95,620,2,[182,160,126]],
+["دير الزور",40.14,35.33,620,2,[186,164,128]],["الحسكة",40.75,36.50,560,2,[188,168,132]],
+["القامشلي",41.22,37.05,560,2,[190,170,134]],["بانياس",35.94,35.18,380,2,[192,178,152]],
+["جبلة",35.92,35.36,380,2,[192,178,152]],["صافيتا",36.12,34.82,360,2,[176,160,132]],
+["مصياف",36.34,35.06,360,2,[170,150,118]],["القنيطرة",35.82,33.13,340,1,[150,138,112]],
+["منبج",37.96,36.53,400,1,[176,154,120]],["البوكمال",40.92,34.45,380,1,[188,166,130]],
+["السخنة",38.87,34.88,320,1,[190,166,126]],["دوما",36.40,33.57,380,1,[174,154,124]],
+["التل",36.32,33.63,320,1,[170,150,120]],["النبك",36.73,34.02,340,1,[172,152,120]],
+["يبرود",36.65,33.97,300,1,[170,150,120]],["الرستن",36.74,34.92,340,1,[158,138,110]],
+["سلمية",37.05,35.02,340,1,[166,146,114]],["معرة النعمان",36.67,35.65,360,1,[164,144,112]],
+["أريحا",36.60,35.82,320,1,[164,144,112]],["جسر الشغور",36.32,35.81,320,1,[162,144,112]],
+["الكسوة",36.24,33.36,320,1,[168,148,118]],["إزرع",36.25,32.86,300,1,[140,122,102]],
+["شهبا",36.62,32.85,300,1,[90,84,86]],["الميادين",40.45,35.02,340,1,[186,164,128]],
+["عامودا",40.93,37.10,300,1,[190,170,134]],["المالكية",42.13,37.17,320,1,[190,170,134]],
+["كسب",35.99,35.93,280,1,[150,160,130]],["الحفة",36.03,35.58,280,1,[164,156,126]],
+["القدموس",36.16,35.10,280,1,[166,150,120]],["الشيخ بدر",36.05,34.99,280,1,[166,150,120]],
+["دريكيش",36.12,34.90,280,1,[168,152,122]],["وادي العيون",36.30,34.92,260,1,[150,160,126]],
+["قطينة",36.57,34.66,260,1,[150,140,118]],["حسياء",36.75,34.45,300,1,[160,144,116]],
+["القصير",36.58,34.51,300,1,[156,140,112]],["تلكلخ",36.25,34.67,300,1,[162,146,116]]];
+const cityByName={};CITIES.forEach(c=>{const p=ll(c[1],c[2]);c.x=p[0];c.z=p[1];cityByName[c[0]]=c;});
+const ROADS=[
+["M5 درعا ـ دمشق ـ حمص ـ حماة ـ حلب",[[36.10,32.62],[36.20,33.05],[36.24,33.36],[36.29,33.51],[36.38,33.80],[36.65,33.97],[36.73,34.02],[36.75,34.45],[36.72,34.73],[36.74,34.92],[36.76,35.13],[36.70,35.45],[36.67,35.65],[36.63,35.93],[36.85,36.05],[37.13,36.20]],17,1],
+["طريق الساحل طرطوس ـ اللاذقية",[[35.89,34.89],[35.91,35.05],[35.94,35.18],[35.92,35.36],[35.82,35.47],[35.79,35.53],[35.74,35.80],[35.72,36.05],[35.80,36.35]],15,1],
+["حمص ـ طرطوس",[[36.72,34.73],[36.45,34.72],[36.25,34.67],[36.12,34.82],[36.02,34.88],[35.89,34.89]],14,1],
+["دمشق ـ تدمر ـ دير الزور",[[36.29,33.51],[36.60,33.65],[37.10,33.90],[37.70,34.20],[38.27,34.55],[38.87,34.88],[39.50,35.10],[40.14,35.33]],14,1],
+["حلب ـ الرقة ـ الحسكة ـ القامشلي",[[37.13,36.20],[37.55,36.42],[37.96,36.53],[38.50,36.30],[39.01,35.95],[39.60,36.15],[40.20,36.35],[40.75,36.50],[40.98,36.82],[41.22,37.05]],14,1],
+["حمص ـ تدمر",[[36.72,34.73],[37.30,34.68],[37.85,34.60],[38.27,34.55]],12,0],
+["دير الزور ـ الحسكة",[[40.14,35.33],[40.35,35.85],[40.55,36.20],[40.75,36.50]],12,0],
+["الفرات الرقة ـ دير الزور ـ البوكمال",[[39.01,35.95],[39.55,35.70],[40.14,35.33],[40.45,35.02],[40.75,34.75],[40.92,34.45]],12,0],
+["دمشق ـ السويداء ـ درعا",[[36.29,33.51],[36.35,33.10],[36.50,32.85],[36.57,32.71],[36.35,32.62],[36.10,32.62]],12,0],
+["دمشق ـ القنيطرة",[[36.29,33.51],[36.05,33.35],[35.82,33.13]],11,0],
+["حلب ـ عفرين",[[37.13,36.20],[37.00,36.38],[36.87,36.51]],11,0],
+["اللاذقية ـ إدلب ـ حلب",[[35.79,35.53],[36.03,35.58],[36.32,35.81],[36.63,35.93],[36.85,36.05],[37.13,36.20]],12,0],
+["حماة ـ مصياف ـ بانياس",[[36.76,35.13],[36.55,35.10],[36.34,35.06],[36.16,35.10],[35.94,35.18]],11,0],
+["طرطوس ـ صافيتا ـ وادي العيون",[[35.89,34.89],[36.12,34.82],[36.30,34.92],[36.55,34.85],[36.72,34.73]],11,0],
+["حمص ـ حسياء ـ دمشق القديم",[[36.72,34.73],[36.75,34.45],[36.73,34.02],[36.55,33.70],[36.29,33.51]],11,0],
+["الحسكة ـ المالكية",[[40.75,36.50],[41.22,37.05],[41.70,37.12],[42.13,37.17]],11,0],
+["حماة ـ سلمية ـ الرقة",[[36.76,35.13],[37.05,35.02],[37.80,35.30],[38.50,35.65],[39.01,35.95]],11,0]];
+ROADS.forEach(r=>{r.pts=r[1].map(p=>ll(p[0],p[1]));r.len=0;r.cum=[0];
+ for(let i=1;i<r.pts.length;i++){r.len+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);r.cum.push(r.len);}});
+function roadPoint(r,d){d=clamp(d,0,r.len);let i=1;while(i<r.cum.length-1&&r.cum[i]<d)i++;
+ const t=(d-r.cum[i-1])/Math.max(1,r.cum[i]-r.cum[i-1]);
+ const x=lerp(r.pts[i-1][0],r.pts[i][0],t),z=lerp(r.pts[i-1][1],r.pts[i][1],t);
+ const a=Math.atan2(r.pts[i][0]-r.pts[i-1][0],-(r.pts[i][1]-r.pts[i-1][1]));return{x,z,a};}
+const ROUTE_KM=(ROADS[0].len+ROADS[4].len)/1000;
+const ROUTE_MIN=ROUTE_KM/160*60;
+const RIVERS=[
+["العاصي",[[36.57,34.66],[36.66,34.73],[36.72,34.85],[36.74,34.92],[36.76,35.13],[36.68,35.50],[36.60,35.82],[36.32,35.81],[36.10,36.05],[35.95,36.25]],26],
+["الفرات",[[38.05,36.85],[38.50,36.30],[39.01,35.95],[39.55,35.70],[40.14,35.33],[40.45,35.02],[40.92,34.45]],44],
+["بردى",[[36.05,33.62],[36.20,33.55],[36.29,33.51],[36.45,33.50],[36.60,33.48]],12],
+["الخابور",[[40.75,36.50],[40.55,36.05],[40.35,35.65],[40.14,35.33]],20]];
+RIVERS.forEach(r=>r.pts=r[1].map(p=>ll(p[0],p[1])));
+const LAKES=[["بحيرة قطينة",36.55,34.66,620,420],["بحيرة الأسد",38.55,36.05,900,380],["بحيرة تشرين",38.15,36.55,700,300]];
+LAKES.forEach(l=>{const p=ll(l[1],l[2]);l.x=p[0];l.z=p[1];});
+const PEAKS=[["جبل النبي يونس",36.08,34.88,250,2600],["جبل الشيخ",35.85,33.42,340,3200],
+["قاسيون",36.30,33.56,190,1500],["جبل العرب",36.68,32.62,230,3000],
+["جبال الساحل",36.10,35.45,300,3400],["جبال الساحل الشمالية",36.05,35.95,320,3000],
+["جبال لبنان الشرقية",36.55,34.05,300,3200],["جبال تدمر",38.10,34.75,190,3800],
+["جبل الزاوية",36.55,35.70,170,2200],["جبل عبد العزيز",40.35,36.42,150,2200],
+["جبل سمعان",36.85,36.35,150,2000],["جبل البشري",39.60,35.45,140,2600]];
+PEAKS.forEach(p=>{const q=ll(p[1],p[2]);p.x=q[0];p.z=q[1];});
+function groundY(x,z){
+ const lon=x/SX+LON0,lat=LAT0-z/SY;
+ if(lon<coastLon(lat)-0.015&&lat>34.5&&lat<36.75)return -7;
+ let h=6+fbm(x*0.00035,z*0.00035,3)*14;
+ if(lat>34.45&&lat<36.7){const ridgeLon=36.16-0.10*Math.sin((lat-34.5)*2.4);
+  const d=(lon-ridgeLon)*SX;h+=175*Math.exp(-(d*d)/(2100*2100));}
+ for(const p of PEAKS){const d2=dist2(x,z,p.x,p.z),r=p[4];
+  if(d2<r*r*4)h+=p[3]*Math.exp(-d2/(r*r*0.55));}
+ if(lon>37.6)h+=fbm(x*0.00022+7,z*0.00022,3)*26;
+ const mf=clamp((h-40)/220,0,1);
+ if(mf>0.02){const e=erosion(x*0.0011,z*0.0011);
+  h=h*(0.82+0.36*e.ridge)-95*e.channel*mf;}
+ /* كثبان تطعيس البادية شرق/جنوب تدمر: قمم رملية يصعدها الشاص ويميل */
+ if(lon>38.35&&lon<39.9&&lat>34.05&&lat<34.95){
+  const df=clamp((lon-38.35)/0.35,0,1)*clamp((39.9-lon)/0.35,0,1)*
+           clamp((lat-34.05)/0.25,0,1)*clamp((34.95-lat)/0.25,0,1);
+  const warp=fbm(x*0.0006,z*0.0006,3)*900;
+  const dune=Math.pow(0.5+0.5*Math.sin((x*0.55+z*0.83+warp)*0.019),1.7);
+  h+=df*(4+dune*34);}
+ for(const c of CITIES){const d2=dist2(x,z,c.x,c.z),r=c[3]*1.25;
+  if(d2<r*r){const t=clamp(1-Math.sqrt(d2)/r,0,1),s=t*t*(3-2*t);
+   const base=c[0]==="دمشق"?26:(c[0]==="طرطوس"||c[0]==="اللاذقية"||c[0]==="بانياس"||c[0]==="جبلة")?4:14;
+   h=lerp(h,base,Math.min(1,s*1.15));}}
+ for(const l of LAKES){const d2=((x-l.x)/l[3])**2+((z-l.z)/l[4])**2;
+  if(d2<1.4)h=lerp(h,-3,clamp(1.4-d2,0,1));}
+ return h;
+}
+function groundColor(x,z,h){
+ const lon=x/SX+LON0,lat=LAT0-z/SY;
+ if(h>255)return[238,242,246];
+ if(h>170)return[128,118,104];
+ if(h>95)return[104,122,78];
+ if(lon<coastLon(lat)+0.03&&lat>34.5&&lat<36.75)return[222,204,160];
+ for(const c of CITIES)if(dist2(x,z,c.x,c.z)<c[3]*c[3]*0.9)return[132,126,118];
+ const ghouta=dist2(x,z,cityByName["دمشق"].x,cityByName["دمشق"].z)<2600*2600;
+ if(ghouta)return[86,138,70];
+ if(lat<33.1&&lon<36.9)return[168,146,92];
+ if(lon>38.35&&lon<39.9&&lat>34.05&&lat<34.95)return[232,196,138];
+ if(lon>37.7)return[206,178,124];
+ if(lon>37.2&&lat>35.6)return[196,172,108];
+ if(lon<36.6)return[102,140,80];
+ const n=fbm(x*0.0016,z*0.0016,3);
+ return[lerp(150,182,n),lerp(138,158,n),lerp(96,110,n)];
+}
+/* ===== الحالة ===== */
+const CARS=[["ددسن",[210,210,215],185,"بيك أب خفيف"],["كامري",[170,175,185],195,"سيدان سريعة"],
+["باص نيسان",[235,235,230],150,"باص سرفيس"],["لاندكروزر",[60,60,66],185,"دفع رباعي"],
+["هايلوكس",[150,40,36],180,"بيك أب غمارتين"],["شاص",[228,224,214],192,"شاص البر — تطعيس كثبان البادية"]];
+const S={mode:'menu',carIdx:0,manual:true,quality:2,sound:true,touch:true,
+ x:0,z:0,y:14,a:0,speed:0,steer:0,gear:1,rpm:900,onFoot:false,px:0,pz:0,pa:0,walkPh:0,
+ camMode:0,camYaw:0,camPitch:-0.22,camDist:11,camHold:0,revCam:false,
+ money:500,health:100,hunger:100,muscle:20,fuel:100,damage:0,stars:0,time:9.5,rain:0,
+ msg:'',msgT:0,mapOpen:false,mapScale:0.012,mapCX:0,mapCZ:0,target:null,tech:false,
+ mission:0,missionStage:0,missionT:0,lights:false,interior:null,faceCount:0,batchCount:0,
+ instCount:0,lod:0,blur:0,shake:0,hornT:0,flash:0,pitchCar:0,rollCar:0,slide:0,velA:0,storm:0,stormX:0,tracks:[],lastTrack:0,labels:true};
+const homs=cityByName["حمص"];S.x=homs.x;S.z=homs.z+300;S.px=S.x;S.pz=S.z;
+S.y=groundY(S.x,S.z);S.camYaw=0;
+const keys={},touchIn={gas:0,brk:0,hb:0,joyX:0,joyY:0};
+let traffic=[],peds=[],police=[],clouds=[];
+for(let i=0;i<70;i++)clouds.push({x:(hash(i,1)-0.5)*90000,z:(hash(i,2)-0.5)*80000,y:420+hash(i,3)*320,s:260+hash(i,4)*620,seed:i});
+/* ===== توليد مثيلات المدينة (Instancing بالتجميع): مبانٍ/أشجار/أعمدة/نوافذ ===== */
+const buildings=[],trees=[],poles=[];
+CITIES.forEach((c,ci)=>{
+ const step=c[4]>=3?64:(c[4]===2?84:110),r=c[3];
+ for(let gx=-r;gx<=r;gx+=step)for(let gz=-r;gz<=r;gz+=step){
+  if(gx*gx+gz*gz>r*r*0.92)continue;
+  if(Math.abs(gx)<26||Math.abs(gz)<26)continue; /* الشوارع الرئيسية */
+  const hsh=hash(ci*131+gx*0.37,gz*0.53);
+  if(hsh<0.22)continue;
+  const bx=c.x+gx+(hsh-0.5)*16,bz=c.z+gz+(hash(gx,gz+ci)-0.5)*16;
+  const bh=(c[4]>=3?14:9)+hsh*hsh*(c[4]>=3?46:26);
+  const base=c[5],v=0.82+hash(bx,bz)*0.36;
+  buildings.push({x:bx,z:bz,w:26+hash(bz,bx)*22,d:26+hash(bx*2,bz)*22,h:bh,city:c[0],
+   col:[base[0]*v,base[1]*v,base[2]*v],seed:hsh});
+ }
+ /* أشجار مدينة وكورنيش */
+ const nt=c[4]>=3?130:60;
+ for(let i=0;i<nt;i++){const ang=hash(ci,i*3)*6.283,rr=Math.sqrt(hash(i,ci))*r;
+  trees.push({x:c.x+Math.cos(ang)*rr,z:c.z+Math.sin(ang)*rr,
+   kind:(c[0]==="طرطوس"||c[0]==="اللاذقية"||c[0]==="بانياس"||c[0]==="جبلة")?'palm':'tree',s:0.8+hash(i,ci*7)*0.7});}
+});
+/* غابات صنوبر جبال الساحل + زيتون إدلب/عفرين + غوطة + نخيل ساحل */
+for(let i=0;i<1500;i++){const lat=34.55+hash(i,11)*1.9,lon=35.98+hash(i,12)*0.42;
+ const p=ll(lon,lat);trees.push({x:p[0],z:p[1],kind:'pine',s:0.9+hash(i,13)*1.1});}
+for(let i=0;i<500;i++){const p=ll(36.35+hash(i,21)*0.85,35.75+hash(i,22)*0.95);
+ trees.push({x:p[0],z:p[1],kind:'olive',s:0.7+hash(i,23)*0.6});}
+for(let i=0;i<420;i++){const d=cityByName["دمشق"],ang=hash(i,31)*6.283,rr=700+hash(i,32)*1900;
+ trees.push({x:d.x+Math.cos(ang)*rr,z:d.z+Math.sin(ang)*rr,kind:'tree',s:0.9+hash(i,33)*0.8});}
+for(let i=0;i<260;i++){const lat=34.65+hash(i,41)*1.75,p=ll(coastLon(lat)+0.012,lat);
+ trees.push({x:p[0],z:p[1],kind:'palm',s:0.9+hash(i,42)*0.6});}
+/* أعمدة إنارة على الطرق السريعة */
+ROADS.forEach((r,ri)=>{if(!r[3])return;for(let d=200;d<r.len;d+=260){
+ const p=roadPoint(r,d),side=(Math.floor(d/260)%2?1:-1);
+ poles.push({x:p.x+Math.cos(p.a)*side*(r[2]/2+3),z:p.z+Math.sin(p.a)*side*(r[2]/2+3),a:p.a});}});
+/* محطات وكاميرات ولوحات على الطرق */
+const stations=[],cameras=[],signs=[];
+ROADS.forEach((r,ri)=>{
+ for(let d=1400;d<r.len-600;d+=4200){const p=roadPoint(r,d);
+  stations.push({x:p.x+Math.cos(p.a)*26,z:p.z+Math.sin(p.a)*26,a:p.a,road:r[0],
+   name:"محطة "+r[0].split(" ")[0]+" للوقود"});}
+ for(let d=2200;d<r.len-400;d+=5600){const p=roadPoint(r,d);
+  cameras.push({x:p.x+Math.cos(p.a)*(r[2]/2+2),z:p.z+Math.sin(p.a)*(r[2]/2+2),a:p.a,limit:r[3]?160:90,cool:0});}
+ for(let d=900;d<r.len-300;d+=3300){const p=roadPoint(r,d);
+  signs.push({x:p.x+Math.cos(p.a)*(r[2]/2+4),z:p.z+Math.sin(p.a)*(r[2]/2+4),a:p.a,text:r[0]});}
+});
+/* أنفاق وجسور حمص-طرطوس + جسور الفرات/العاصي */
+const tunnels=[],bridges=[];
+[0.34,0.52,0.68].forEach((t,i)=>{const p=roadPoint(ROADS[2],ROADS[2].len*t);
+ tunnels.push({x:p.x,z:p.z,a:p.a,name:"نفق حمص ـ طرطوس "+(i+1)});});
+[0.22,0.60,0.84].forEach((t,i)=>{const p=roadPoint(ROADS[2],ROADS[2].len*t);
+ bridges.push({x:p.x,z:p.z,a:p.a,name:"جسر وادي "+(i+1)});});
+[["جسر الفرات ـ الرقة",39.01,35.95],["جسر الفرات ـ دير الزور",40.14,35.33],
+ ["جسر العاصي ـ حماة",36.76,35.13],["جسر العاصي ـ حمص",36.68,34.76]].forEach(b=>{
+ const p=ll(b[1],b[2]);bridges.push({x:p[0],z:p[1],a:0.4,name:b[0]});});
+/* شوارع ومحلات وكراجات وسرفيس (خريطة مدينة) */
+const STREET_NAMES={حمص:["شارع الحميدية","الكورنيش","شارع القوتلي","طريق الشام","شارع الأهرام","حي الإنشاءات","باب السباع","الخالدية","الوعر","كرم الشامي","شارع الحضارة","دوار النواعير"],
+ حماة:["شارع العلمين","الكورنيش","حي الحاضر","طريق حلب"],طرطوس:["الكورنيش البحري","شارع الثورة","حي الرمل","الميناء"],
+ اللاذقية:["الكورنيش الجنوبي","شارع بغداد","حي الزراعة","الميناء"],دمشق:["شارع بغداد","المزة","المالكي","باب توما","طريق المطار"],
+ حلب:["شارع النيل","الفرقان","حي الشعار","طريق دمشق"]};
+const SHOPS=[];
+CITIES.filter(c=>c[4]>=2).forEach(c=>{
+ const names=["بقالة أبو الحميد","حلاق النواعير","كراج تصليح أبو عبدو","مطعم أبو العز","محطة "+c[0]+" غاز",
+  "موقف سرفيس "+c[0],"صيدلية الشفاء","مخبز الحارة","كافيه MEM SYR","ورشة سمكرة وصبغ"];
+ names.forEach((n,i)=>{const ang=i/names.length*6.283,rr=c[3]*0.45;
+  SHOPS.push({x:c.x+Math.cos(ang)*rr,z:c.z+Math.sin(ang)*rr,name:n,city:c[0],
+   kind:n.includes("كراج")||n.includes("ورشة")?'garage':(n.includes("سرفيس")?'servees':'shop')});});
+});
+/* داخليات v2 في حمص */
+const INTERIORS=[
+{id:'gym',name:'جيم حمص',dx:-180,dz:-120,col:[90,90,96],price:20,act:'تمرّن'},
+{id:'food',name:'مطعم أبو العز',dx:150,dz:-90,col:[120,96,70],price:25,act:'كُل'},
+{id:'wash',name:'مغسلة النواعير',dx:230,dz:140,col:[80,110,130],price:30,act:'اغسل السيارة'},
+{id:'paint',name:'صبغ وسمكرة الحمصي',dx:-240,dz:170,col:[130,80,80],price:80,act:'اصبغ وصلّح'},
+{id:'home',name:'بيت MEM SYR',dx:90,dz:230,col:[150,130,100],price:0,act:'نام واحفظ'},
+{id:'house1',name:'بيت أبو سامر',dx:-110,dz:60,col:[160,140,110],price:0,act:'سلّم وساعد'},
+{id:'house2',name:'بيت أم لينا',dx:60,dz:-210,col:[170,150,120],price:0,act:'سلّم وساعد'},
+{id:'house3',name:'بيت أبو كريم',dx:-60,dz:-260,col:[155,135,105],price:0,act:'سلّم وساعد'}];
+INTERIORS.forEach(it=>{it.x=homs.x+it.dx;it.z=homs.z+it.dz;});
+/* مواد PBR تقريبية: خشونة/معدنية لكل سطح */
+const MAT={asphalt:{rough:0.92,metal:0},stone:{rough:0.85,metal:0},glass:{rough:0.12,metal:0.1},
+ metal:{rough:0.35,metal:0.9},water:{rough:0.08,metal:0},paint:{rough:0.32,metal:0.25},
+ ground:{rough:0.98,metal:0},leaf:{rough:0.9,metal:0},concrete:{rough:0.8,metal:0}};
+/* ===== محرك رسم Canvas: إسقاط + PBR تقريبي + تشتت جوي ===== */
+let cam={x:0,y:30,z:0,yaw:0,pitch:-0.22},focal=600;
+let faces=[],sprites=[],batchSet=new Set(),instDrawn=0;
+function sunDir(){const t=(S.time-6)/12*Math.PI;return[Math.cos(t)*0.8,Math.max(0.06,Math.sin(t)),-0.35];}
+function dayF(){return clamp(Math.sin((S.time-6)/12*Math.PI)*1.4,0.14,1);}
+function fogColor(){const d=dayF(); /* Atmospheric Scattering: لون أفق يتغير مع الشمس */
+ const warm=clamp(1-Math.abs(S.time-12)/6,0,1);
+ let c=[lerp(38,168,d)+(1-warm)*50*d,lerp(48,196,d)+(1-warm)*18*d,lerp(78,228,d)];
+ if(S.storm>0.02){const t=S.storm; /* العاصفة: السما تصفرّ ثم تحمرّ بنية */
+  c=[lerp(c[0],206,t),lerp(c[1],150,t),lerp(c[2],92,t)];}
+ return c;}
+function shade(col,mat,nx,ny,nz,depth){
+ const m=MAT[mat]||MAT.ground,sd=sunDir(),df=dayF();
+ const diff=Math.max(0,nx*sd[0]+ny*sd[1]+nz*sd[2]);
+ /* GGX تقريبي: لمعة شمس حسب الخشونة والمعدنية */
+ const vx=cam.x,vy=cam.y,vz=cam.z;let hx=sd[0],hy=sd[1]+0.6,hz=sd[2];
+ const hl=Math.hypot(hx,hy,hz)||1;hx/=hl;hy/=hl;hz/=hl;
+ const ndh=Math.max(0,nx*hx+ny*hy+nz*hz);
+ const spec=Math.pow(ndh,lerp(90,6,m.rough))*(1-m.rough)*0.85;
+ let r=col[0]*(0.34+0.78*diff*df),g=col[1]*(0.34+0.78*diff*df),b=col[2]*(0.36+0.76*diff*df);
+ const st=m.metal>0.4?col:[255,250,235];
+ r+=st[0]*spec*df;g+=st[1]*spec*df;b+=st[2]*spec*df;
+ /* تشتت جوي: ضباب مسافة + انزياح أزرق (aerial perspective) */
+ const f=1-Math.exp(-depth/(S.storm>0.3?900:(S.rain>0.3?2600:5200))),fc=fogColor();
+ r=lerp(r,fc[0],f);g=lerp(g,fc[1],f);b=lerp(b,fc[2],f);
+ const al=col[3]===undefined?1:col[3];
+ return`rgba(${clamp(r,0,255)|0},${clamp(g,0,255)|0},${clamp(b,0,255)|0},${al})`;
+}
+function camBasis(){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+ return{f:[sy*cp,sp,-cy*cp],r:[cy,0,sy],u:[-sy*sp,cp,cy*sp]};}
+let CB=null;
+function toCam(x,y,z){const dx=x-cam.x,dy=y-cam.y,dz=z-cam.z;
+ return[dx*CB.r[0]+dy*CB.r[1]+dz*CB.r[2],dx*CB.u[0]+dy*CB.u[1]+dz*CB.u[2],dx*CB.f[0]+dy*CB.f[1]+dz*CB.f[2]];}
+function pushFace(pts,col,mat,batch){
+ /* قص قرب الكاميرا */
+ let poly=pts.map(p=>toCam(p[0],p[1],p[2]));
+ const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];
+  if(a[2]>=0.7)out.push(a);
+  if((a[2]-0.7)*(b[2]-0.7)<0){const t=(0.7-a[2])/(b[2]-a[2]);
+   out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0.7]);}}
+ if(out.length<3)return;
+ let depth=0;const scr=out.map(p=>{depth+=p[2];return[W/2+p[0]/p[2]*focal,H/2-p[1]/p[2]*focal];});
+ depth/=out.length;if(depth>42000)return;
+ /* ناظم الوجه */
+ const a=pts[0],b=pts[1],c=pts[2];
+ let nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),
+     ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),
+     nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+ if(ny<0&&mat==='ground'){nx=-nx;ny=-ny;nz=-nz;}
+ faces.push({scr,depth,fill:shade(col,mat,nx,ny,nz,depth)});
+ if(batch)batchSet.add(batch);
+}
+function quad(x1,y1,z1,x2,y2,z2,x3,y3,z3,x4,y4,z4,col,mat,batch){
+ pushFace([[x1,y1,z1],[x2,y2,z2],[x3,y3,z3],[x4,y4,z4]],col,mat,batch);}
+function box(cx,cy,cz,w,h,d,a,col,mat,batch){
+ const s=Math.sin(a),c=Math.cos(a);
+ const L=(lx,ly,lz)=>[cx+lx*c+lz*s,cy+ly,cz-lx*s+lz*c];
+ const hw=w/2,hd=d/2;
+ const p=[L(-hw,0,-hd),L(hw,0,-hd),L(hw,0,hd),L(-hw,0,hd),
+          L(-hw,h,-hd),L(hw,h,-hd),L(hw,h,hd),L(-hw,h,hd)];
+ pushFace([p[4],p[5],p[6],p[7]],col,mat,batch);
+ pushFace([p[0],p[1],p[5],p[4]],col,mat,batch);
+ pushFace([p[1],p[2],p[6],p[5]],col,mat,batch);
+ pushFace([p[2],p[3],p[7],p[6]],col,mat,batch);
+ pushFace([p[3],p[0],p[4],p[7]],col,mat,batch);
+}
+function prism(cx,cy,cz,r,h,col,mat,batch,seg){seg=seg||7;
+ for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+  quad(cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r,cx+Math.cos(a2)*r,cy,cz+Math.sin(a2)*r,
+       cx+Math.cos(a2)*r*0.25,cy+h,cz+Math.sin(a2)*r*0.25,cx+Math.cos(a1)*r*0.25,cy+h,cz+Math.sin(a1)*r*0.25,col,mat,batch);}}
+function cyl(cx,cy,cz,r,h,col,mat,batch,seg){seg=seg||8;
+ for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+  quad(cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r,cx+Math.cos(a2)*r,cy,cz+Math.sin(a2)*r,
+       cx+Math.cos(a2)*r,cy+h,cz+Math.sin(a2)*r,cx+Math.cos(a1)*r,cy+h,cz+Math.sin(a1)*r,col,mat,batch);}}
+function sprite(x,y,z,text,size,col){const p=toCam(x,y,z);if(p[2]<2||p[2]>9000)return;
+ sprites.push({x:W/2+p[0]/p[2]*focal,y:H/2-p[1]/p[2]*focal,s:size*focal/p[2]*0.30,text,col:col||'#fff',depth:p[2]});}
+function flushFaces(){
+ faces.sort((a,b)=>b.depth-a.depth);
+ for(const f of faces){ctx.fillStyle=f.fill;ctx.beginPath();
+  ctx.moveTo(f.scr[0][0],f.scr[0][1]);
+  for(let i=1;i<f.scr.length;i++)ctx.lineTo(f.scr[i][0],f.scr[i][1]);
+  ctx.closePath();ctx.fill();}
+ S.faceCount=faces.length;S.batchCount=batchSet.size;S.instCount=instDrawn;
+ faces=[];batchSet=new Set();instDrawn=0;
+ sprites.sort((a,b)=>b.depth-a.depth);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const s of sprites){if(s.s<7)continue;const fs=clamp(s.s,7,30);
+  ctx.font=`bold ${fs}px Tahoma,Arial`;ctx.fillStyle='rgba(0,0,0,.55)';
+  const w=ctx.measureText(s.text).width+12;
+  ctx.fillRect(s.x-w/2,s.y-fs*0.72,w,fs*1.44);
+  ctx.fillStyle=s.col;ctx.fillText(s.text,s.x,s.y);}
+ sprites=[];
+}
+/* ===== السماء والغيوم الحجمية والتشتت الجوي ===== */
+function drawSky(){
+ const d=dayF(),fc=fogColor();
+ const g=ctx.createLinearGradient(0,0,0,H*0.72);
+ g.addColorStop(0,`rgb(${lerp(10,64,d)|0},${lerp(16,128,d)|0},${lerp(38,196,d)|0})`);
+ g.addColorStop(0.62,`rgb(${fc[0]|0},${fc[1]|0},${fc[2]|0})`);
+ g.addColorStop(1,`rgb(${fc[0]|0},${fc[1]|0},${fc[2]|0})`);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ /* شمس مع توهج تشتت أمامي */
+ const sd=sunDir(),sp=toCam(cam.x+sd[0]*30000,cam.y+sd[1]*30000,cam.z+sd[2]*30000);
+ if(sp[2]>0&&d>0.2){const sx=W/2+sp[0]/sp[2]*focal,sy=H/2-sp[1]/sp[2]*focal;
+  const rg=ctx.createRadialGradient(sx,sy,4,sx,sy,H*0.55);
+  rg.addColorStop(0,'rgba(255,246,210,.95)');rg.addColorStop(0.08,'rgba(255,230,170,.55)');
+  rg.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(sx,sy,26,0,7);ctx.fill();}
+ if(d<0.45){ctx.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<90;i++){const x=hash(i,7)*W,y=hash(i,8)*H*0.45;ctx.fillRect(x,y,2,2);}
+  ctx.beginPath();ctx.arc(W*0.82,H*0.14,20,0,7);ctx.fillStyle='#e8ecf2';ctx.fill();}
+ /* Volumetric Clouds تقريبي: طبقات كرات ضجيج متحركة بعمق وظل أرضي */
+ const tNow=performance.now()*0.001;
+ const list=clouds.map(c=>({c,d:dist2(c.x,c.z,S.x,S.z)})).sort((a,b)=>b.d-a.d);
+ for(const{c}of list){const cx=c.x+((tNow*14+c.seed*900)%24000)-12000;
+  const p=toCam(cx,c.y,c.z);if(p[2]<80||p[2]>42000)continue;
+  const sx=W/2+p[0]/p[2]*focal,sy=H/2-p[1]/p[2]*focal,sc=c.s*focal/p[2];
+  if(sx<-sc*2||sx>W+sc*2||sy<-sc||sy>H*0.75)continue;
+  for(let layer=2;layer>=0;layer--){
+   const n=7-layer;
+   for(let i=0;i<n;i++){const ox=(hash(c.seed*10+layer,i)-0.5)*sc*1.7,
+     oy=(hash(i,c.seed+layer)-0.5)*sc*0.34-layer*sc*0.13,
+     rr=sc*(0.30+hash(i*3,c.seed)*0.30)*(1-layer*0.16);
+    const shadeC=lerp(120,252,d)-layer*16;
+    ctx.fillStyle=`rgba(${shadeC|0},${shadeC|0},${(shadeC+6)|0},${0.5+layer*0.16})`;
+    ctx.beginPath();ctx.ellipse(sx+ox,sy+oy,rr,rr*0.52,0,0,7);ctx.fill();}}}
+}
+function drawGround(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ /* بحر غربًا */
+ quad(px-46000,-2.5,pz-46000,px+46000,-2.5,pz-46000,px+46000,-2.5,pz+46000,px-46000,-2.5,pz+46000,
+  [38,104,152],'water','sea');
+ /* حلقات LOD: قريب مفصل / متوسط / بعيد */
+ const rings=S.quality>=2?[[82,1150],[380,4600],[1900,26000]]:[[100,950],[430,3800],[2100,22000]];
+ S.lod=Math.abs(S.speed)>120?2:(Math.abs(S.speed)>45?1:0);
+ let inner=0;
+ for(const[step,ext]of rings){
+  const cx0=Math.floor((px-ext)/step)*step,cz0=Math.floor((pz-ext)/step)*step;
+  for(let gx=cx0;gx<px+ext;gx+=step)for(let gz=cz0;gz<pz+ext;gz+=step){
+   const mx=gx+step/2,mz=gz+step/2,d=Math.hypot(mx-px,mz-pz);
+   if(d>ext||d<inner)continue;
+   /* إخفاء خلف الكاميرا */
+   const dot=(mx-cam.x)*CB.f[0]+(mz-cam.z)*CB.f[2];
+   if(dot<-step*1.5)continue;
+   const h00=groundY(gx,gz),h10=groundY(gx+step,gz),h11=groundY(gx+step,gz+step),h01=groundY(gx,gz+step);
+   const hm=(h00+h10+h11+h01)/4;
+   let col=groundColor(mx,mz,hm);
+   const llp=toLL(mx,mz);
+   if(!inSyria(llp[0],llp[1])&&hm>-3)col=[col[0]*0.72,col[1]*0.72,col[2]*0.74]; /* خارج الحدود باهت */
+   if(hm<-3)col=[42,110,158];
+   quad(gx,h00,gz,gx+step,h10,gz,gx+step,h11,gz+step,gx,h01,gz+step,col,hm<-3?'water':'ground','terrain');
+  }
+  inner=ext*0.92;
+ }
+ /* بحيرات */
+ for(const l of LAKES){if(dist2(l.x,l.z,px,pz)>9000*9000)continue;
+  const seg=18;for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+   quad(l.x,-1.2,l.z,l.x+Math.cos(a1)*l[3],-1.2,l.z+Math.sin(a1)*l[4],
+        l.x+Math.cos(a2)*l[3],-1.2,l.z+Math.sin(a2)*l[4],l.x,-1.2,l.z,[52,128,170],'water','lake');}
+  sprite(l.x,26,l.z,l[0],15,'#cfeaff');}
+}
+function drawPolylineRoad(pts,width,col,mat,yOff,segLen,maxDist){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ for(let i=1;i<pts.length;i++){
+  const ax=pts[i-1][0],az=pts[i-1][1],bx=pts[i][0],bz=pts[i][1];
+  const segD=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(segD/segLen));
+  for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n;
+   const x0=lerp(ax,bx,t0),z0=lerp(az,bz,t0),x1=lerp(ax,bx,t1),z1=lerp(az,bz,t1);
+   if(dist2((x0+x1)/2,(z0+z1)/2,px,pz)>maxDist*maxDist)continue;
+   const dx=x1-x0,dz=z1-z0,dl=Math.hypot(dx,dz)||1,nx=-dz/dl*width/2,nz=dx/dl*width/2;
+   quad(x0-nx,groundY(x0,z0)+yOff,z0-nz,x0+nx,groundY(x0,z0)+yOff,z0+nz,
+        x1+nx,groundY(x1,z1)+yOff,z1+nz,x1-nx,groundY(x1,z1)+yOff,z1-nz,col,mat,'road');
+  }}}
+function drawRoadsRivers(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ for(const r of RIVERS)drawPolylineRoad(r.pts,r[2],[52,128,170],'water',0.4,220,9000);
+ for(const r of ROADS){
+  drawPolylineRoad(r.pts,r[2]+3,[96,92,86],'concrete',0.32,300,9000);
+  drawPolylineRoad(r.pts,r[2],[44,44,48],'asphalt',0.55,240,9000);
+  /* خط وسط متقطع قريبًا (LOD) */
+  for(let d=0;d<r.len;d+=64){const p=roadPoint(r,d);
+   if(dist2(p.x,p.z,px,pz)>1150*1150)continue;
+   const q=roadPoint(r,d+16),y=groundY(p.x,p.z)+0.72;
+   quad(p.x-0.35,y,p.z,q.x-0.35,groundY(q.x,q.z)+0.72,q.z,q.x+0.35,groundY(q.x,q.z)+0.72,q.z,p.x+0.35,y,p.z,
+    [232,226,200],'concrete','roadline');}
+ }
+ /* شوارع مدن قريبة */
+ for(const c of CITIES){if(dist2(c.x,c.z,px,pz)>(c[3]+1900)**2)continue;
+  const step=c[4]>=3?128:168;
+  for(let o=-c[3];o<=c[3];o+=step){
+   const len=Math.sqrt(Math.max(0,c[3]*c[3]-o*o));
+   drawPolylineRoad([[c.x+o,c.z-len],[c.x+o,c.z+len]],o===0?18:12,[52,52,56],'asphalt',0.5,360,2400);
+   drawPolylineRoad([[c.x-len,c.z+o],[c.x+len,c.z+o]],o===0?18:12,[52,52,56],'asphalt',0.5,360,2400);
+  }
+  sprite(c.x,groundY(c.x,c.z)+86,c.z,c[0],26,'#ffffff');
+ }
+}
+function drawCityInstances(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ /* مبانٍ: مثيلات مجمعة بمادة الحجر، نوافذ LOD0 فقط */
+ let winBudget=S.quality>=2?430:220;
+ const near=buildings.filter(b=>dist2(b.x,b.z,px,pz)<1900*1900)
+  .sort((a,b)=>dist2(a.x,a.z,px,pz)-dist2(b.x,b.z,px,pz)).slice(0,S.quality>=2?165:105);
+ for(const b of near){const gy=groundY(b.x,b.z),d=Math.sqrt(dist2(b.x,b.z,px,pz));
+  box(b.x,gy,b.z,b.w,b.h,b.d,0,b.col,'stone','building');instDrawn++;
+  if(b.city==="حمص"||b.city==="السويداء") /* شريط أبيض على الحجر الأسود */
+   box(b.x,gy+b.h*0.55,b.z,b.w+0.4,1.1,b.d+0.4,0,[228,224,214],'stone','building');
+  if(d<340&&winBudget>0){ /* نوافذ مثيلة مجمعة */
+   const rows=Math.min(6,Math.floor(b.h/6)),cols=Math.min(5,Math.floor(b.w/7));
+   const faceZ=b.z+(pz>b.z?b.d/2+0.15:-b.d/2-0.15);
+   for(let rI=0;rI<rows&&winBudget>0;rI++)for(let cI=0;cI<cols&&winBudget>0;cI++){
+    const wx=b.x-b.w/2+4+cI*(b.w-8)/Math.max(1,cols-1),wy=gy+3.4+rI*6;
+    const lit=dayF()<0.5&&hash(wx,wy)>0.45;
+    quad(wx-1.1,wy,faceZ,wx+1.1,wy,faceZ,wx+1.1,wy+2.2,faceZ,wx-1.1,wy+2.2,faceZ,
+     lit?[255,214,120]:[70,96,120],'glass','window');winBudget--;instDrawn++;}
+  }
+ }
+ /* أشجار/نخيل/صنوبر/زيتون مثيلة */
+ const nt=trees.filter(t=>dist2(t.x,t.z,px,pz)<1500*1500)
+  .sort((a,b)=>dist2(a.x,a.z,px,pz)-dist2(b.x,b.z,px,pz)).slice(0,S.quality>=2?155:95);
+ for(const t of nt){const gy=groundY(t.x,t.z);if(gy<-2)continue;instDrawn++;
+  if(t.kind==='palm'){cyl(t.x,gy,t.z,0.32,8.5*t.s,[128,102,70],'stone','tree',5);
+   for(let i=0;i<6;i++){const a=i/6*6.283;
+    quad(t.x,gy+8.5*t.s,t.z,t.x+Math.cos(a)*4.4*t.s,gy+7.2*t.s,t.z+Math.sin(a)*4.4*t.s,
+         t.x+Math.cos(a)*4.6*t.s,gy+7.6*t.s,t.z+Math.sin(a)*4.6*t.s,t.x,gy+8.9*t.s,t.z,[64,142,72],'leaf','tree');}}
+  else if(t.kind==='pine'){cyl(t.x,gy,t.z,0.4,4*t.s,[110,84,58],'stone','tree',5);
+   prism(t.x,gy+3*t.s,t.z,3.4*t.s,10*t.s,[46,104,58],'leaf','tree',7);}
+  else if(t.kind==='olive'){cyl(t.x,gy,t.z,0.5,3*t.s,[120,98,70],'stone','tree',5);
+   prism(t.x,gy+2.6*t.s,t.z,3.8*t.s,4.4*t.s,[112,140,88],'leaf','tree',7);}
+  else{cyl(t.x,gy,t.z,0.42,4.4*t.s,[116,90,62],'stone','tree',5);
+   prism(t.x,gy+3.8*t.s,t.z,3.6*t.s,6.4*t.s,[70,132,66],'leaf','tree',7);}
+ }
+ /* أعمدة إنارة مثيلة */
+ for(const p of poles){if(dist2(p.x,p.z,px,pz)>1300*1300)continue;instDrawn++;
+  const gy=groundY(p.x,p.z);
+  cyl(p.x,gy,p.z,0.18,9,[150,152,158],'metal','pole',5);
+  box(p.x-Math.cos(p.a)*1.6,gy+8.8,p.z-Math.sin(p.a)*1.6,3.4,0.35,0.8,p.a,[170,172,178],'metal','pole');
+  if(dayF()<0.55)box(p.x-Math.cos(p.a)*3,gy+8.5,p.z-Math.sin(p.a)*3,1.2,0.3,0.7,p.a,[255,224,150],'glass','pole');
+ }
+ /* ظلال غيوم تقريبية على الأرض */
+ const tNow=performance.now()*0.001;
+ for(const c of clouds){const cx=c.x+((tNow*14+c.seed*900)%24000)-12000+180;
+  if(dist2(cx,c.z,px,pz)>6000*6000)continue;
+  const gy=groundY(cx,c.z)+1.1,seg=10;
+  for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+   quad(cx,gy,c.z,cx+Math.cos(a1)*c.s*0.8,gy,c.z+Math.sin(a1)*c.s*0.5,
+        cx+Math.cos(a2)*c.s*0.8,gy,c.z+Math.sin(a2)*c.s*0.5,cx,gy,c.z,[70,86,70],'ground','cloudshadow');}}
+}
+function drawFlag(x,y,z,s){
+ /* علم سوريا: أخضر فوق، أبيض بثلاث نجوم حمر، أسود تحت */
+ cyl(x,y,z,0.22,26*s,[170,172,178],'metal','flag',5);
+ const w=13*s,h=2.7*s,top=y+25.6*s;
+ quad(x,top,z,x+w,top,z,x+w,top-h,z,x,top-h,z,[0,122,61],'concrete','flag');
+ quad(x,top-h,z,x+w,top-h,z,x+w,top-2*h,z,x,top-2*h,z,[245,245,245],'concrete','flag');
+ quad(x,top-2*h,z,x+w,top-2*h,z,x+w,top-3*h,z,x,top-3*h,z,[18,18,18],'concrete','flag');
+ for(let i=0;i<3;i++){const sx=x+w*(0.28+i*0.22),sy=top-1.5*h;
+  quad(sx-0.5*s,sy-0.5*s,z-0.1,sx+0.5*s,sy-0.5*s,z-0.1,sx+0.5*s,sy+0.5*s,z-0.1,sx-0.5*s,sy+0.5*s,z-0.1,
+   [206,17,38],'concrete','flag');}
+}
+function drawLandmarks(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z,tNow=performance.now()*0.001;
+ const near=(x,z,d)=>dist2(x,z,px,pz)<(d||5200)**2;
+ /* حمص: قلعة حجر أسود + ساعة جديدة + جامع خالد بن الوليد + علم */
+ if(near(homs.x,homs.z,6500)){const gy=groundY(homs.x,homs.z);
+  prism(homs.x-330,gy,homs.z-260,150,58,[96,88,82],'stone','landmark',9);
+  box(homs.x-330,gy+52,homs.z-260,150,30,110,0.3,[52,48,50],'stone','landmark');
+  box(homs.x-330,gy+82,homs.z-260,60,22,60,0.3,[44,40,44],'stone','landmark');
+  sprite(homs.x-330,gy+122,homs.z-260,'قلعة حمص',17);
+  box(homs.x,gy,homs.z,16,74,16,0,[66,60,62],'stone','landmark'); /* الساعة الجديدة */
+  box(homs.x,gy+74,homs.z,24,10,24,0,[40,38,42],'stone','landmark');
+  prism(homs.x,gy+84,homs.z,17,16,[30,30,34],'stone','landmark',4);
+  quad(homs.x-6,gy+58,homs.z+8.2,homs.x+6,gy+58,homs.z+8.2,homs.x+6,gy+70,homs.z+8.2,homs.x-6,gy+70,homs.z+8.2,
+   [246,244,236],'glass','landmark');
+  sprite(homs.x,gy+112,homs.z,'الساعة الجديدة',17);
+  box(homs.x+210,gy,homs.z-180,90,26,70,0,[58,54,58],'stone','landmark');
+  prism(homs.x+210,gy+26,homs.z-180,34,24,[46,92,80],'stone','landmark',9);
+  cyl(homs.x+165,gy,homs.z-215,4,72,[66,62,66],'stone','landmark',7);
+  cyl(homs.x+255,gy,homs.z-215,4,72,[66,62,66],'stone','landmark',7);
+  sprite(homs.x+210,gy+66,homs.z-180,'جامع خالد بن الوليد',15);
+  drawFlag(homs.x+120,gy,homs.z+120,1.25);
+ }
+ /* حماة: نواعير العاصي تدور */
+ const hama=cityByName["حماة"];
+ if(near(hama.x,hama.z,6500)){const gy=groundY(hama.x,hama.z);
+  for(let i=0;i<3;i++){const nx=hama.x-150+i*130,nz=hama.z-90+i*40,R=21-i*3;
+   cyl(nx-4,gy,nz,1.6,R,[120,96,64],'stone','landmark',5);
+   cyl(nx+4,gy,nz,1.6,R,[120,96,64],'stone','landmark',5);
+   const rot=tNow*0.35+i;
+   for(let k=0;k<12;k++){const a=rot+k/12*6.283;
+    quad(nx,gy+R,nz,nx+Math.cos(a)*R,gy+R+Math.sin(a)*R,nz,
+         nx+Math.cos(a+0.28)*R,gy+R+Math.sin(a+0.28)*R,nz,nx,gy+R,nz,[146,112,70],'stone','landmark');}
+   sprite(nx,gy+R*2+14,nz,'ناعورة',14);}
+  sprite(hama.x,gy+96,hama.z,'نواعير حماة',18);
+ }
+ /* طرطوس واللاذقية: ميناءان وكورنيش وسفن ورافعات */
+ for(const nm of["طرطوس","اللاذقية"]){const c=cityByName[nm];
+  if(!near(c.x,c.z,7000))continue;const gy=groundY(c.x,c.z);
+  box(c.x-330,0,c.z,300,7,520,0,[150,146,138],'concrete','port');
+  for(let i=0;i<3;i++){const cx2=c.x-380,cz2=c.z-180+i*180;
+   box(cx2,6,cz2,10,64,10,0,[196,120,52],'metal','port');
+   box(cx2-34,66,cz2,86,7,8,0,[196,120,52],'metal','port');
+   box(cx2-66,40,cz2,3,26,3,0,[90,90,96],'metal','port');}
+  box(c.x-560,-1,c.z+80,190,16,42,0.12,[70,80,96],'metal','port');
+  box(c.x-560,15,c.z+80,60,22,34,0.12,[232,232,228],'paint','port');
+  for(let i=0;i<8;i++)box(c.x-300,7,c.z-220+i*58,34,13,26,0,
+   [[178,84,64],[84,120,168],[96,160,96],[196,160,72]][i%4],'metal','port');
+  sprite(c.x-360,96,c.z,'ميناء '+nm,18);
+  sprite(c.x,gy+92,c.z,'كورنيش '+nm,16);
+ }
+ /* دمشق: قاسيون وجامع أموي وغوطة */
+ const dam=cityByName["دمشق"];
+ if(near(dam.x,dam.z,8000)){const gy=groundY(dam.x,dam.z);
+  box(dam.x,gy,dam.z-60,150,34,90,0,[188,168,132],'stone','landmark');
+  prism(dam.x,gy+34,dam.z-60,46,30,[72,120,104],'stone','landmark',9);
+  cyl(dam.x-95,gy,dam.z-95,4.5,88,[196,176,140],'stone','landmark',7);
+  cyl(dam.x+95,gy,dam.z-95,4.5,88,[196,176,140],'stone','landmark',7);
+  sprite(dam.x,gy+104,dam.z-60,'الجامع الأموي',16);
+  const q=PEAKS[2];sprite(q.x,groundY(q.x,q.z)+70,q.z,'قاسيون',20);
+  sprite(dam.x+900,gy+60,dam.z+300,'الغوطة',17,'#bfe8b0');
+ }
+ /* حلب قلعة، تدمر أعمدة، قمم مسماة */
+ const ale=cityByName["حلب"];
+ if(near(ale.x,ale.z,7000)){const gy=groundY(ale.x,ale.z);
+  prism(ale.x,gy,ale.z,170,66,[150,128,96],'stone','landmark',9);
+  box(ale.x,gy+60,ale.z,150,34,120,0.2,[162,138,102],'stone','landmark');
+  sprite(ale.x,gy+124,ale.z,'قلعة حلب',18);}
+ const pal=cityByName["تدمر"];
+ if(near(pal.x,pal.z,7000)){const gy=groundY(pal.x,pal.z);
+  for(let i=0;i<10;i++){cyl(pal.x-260+i*56,gy,pal.z-240,5,44,[216,190,146],'stone','landmark',7);}
+  box(pal.x-8,gy+44,pal.z-240,560,9,16,0,[210,184,140],'stone','landmark');
+  for(let i=0;i<6;i++)cyl(pal.x-180+i*72,gy,pal.z-60,4.4,36,[212,186,142],'stone','landmark',7);
+  sprite(pal.x,gy+84,pal.z-160,'آثار تدمر',18);}
+ for(const p of PEAKS)if(near(p.x,p.z,15000))
+  sprite(p.x,groundY(p.x,p.z)+80,p.z,p[0],19,'#eef4ff');
+ /* لوحات عربية ومحطات وكاميرات وأنفاق وجسور */
+ for(const s of signs){if(!near(s.x,s.z,2100))continue;const gy=groundY(s.x,s.z);instDrawn++;
+  cyl(s.x,gy,s.z,0.3,7,[150,152,158],'metal','sign',5);
+  box(s.x,gy+6.4,s.z,17,4.6,0.5,s.a,[28,84,52],'metal','sign');
+  sprite(s.x,gy+8.8,s.z,s.text,13);}
+ for(const st of stations){if(!near(st.x,st.z,2600))continue;const gy=groundY(st.x,st.z);instDrawn++;
+  box(st.x,gy,st.z,30,10,20,st.a,[226,222,212],'concrete','station');
+  box(st.x-Math.cos(st.a)*20,gy+9,st.z-Math.sin(st.a)*20,34,1.6,26,st.a,[70,70,76],'metal','station');
+  for(let i=-1;i<=1;i++)box(st.x-Math.cos(st.a)*20+Math.sin(st.a)*i*10,gy,st.z-Math.sin(st.a)*20-Math.cos(st.a)*i*10,
+   2.4,5,2,[200,60,50],'metal','station');
+  sprite(st.x,gy+22,st.z,st.name,14);}
+ for(const cm of cameras){if(!near(cm.x,cm.z,1500))continue;const gy=groundY(cm.x,cm.z);instDrawn++;
+  cyl(cm.x,gy,cm.z,0.28,8,[150,152,158],'metal','camera',5);
+  box(cm.x,gy+7.6,cm.z,2.6,1.6,3.4,cm.a,[40,40,46],'metal','camera');
+  sprite(cm.x,gy+12,cm.z,'كاميرا '+cm.limit,11,'#ffd9d9');}
+ for(const t of tunnels){if(!near(t.x,t.z,3200))continue;const gy=groundY(t.x,t.z);
+  box(t.x,gy+13,t.z,34,10,60,t.a,[110,104,96],'stone','tunnel');
+  box(t.x-Math.cos(t.a)*13,gy,t.z-Math.sin(t.a)*13,7,15,60,t.a,[96,90,84],'stone','tunnel');
+  box(t.x+Math.cos(t.a)*13,gy,t.z+Math.sin(t.a)*13,7,15,60,t.a,[96,90,84],'stone','tunnel');
+  sprite(t.x,gy+32,t.z,t.name,15);}
+ for(const b of bridges){if(!near(b.x,b.z,3200))continue;const gy=groundY(b.x,b.z);
+  box(b.x,gy+10,b.z,26,2.4,120,b.a,[150,148,142],'concrete','bridge');
+  box(b.x-Math.cos(b.a)*12,gy+12.4,b.z-Math.sin(b.a)*12,1.2,2.6,120,b.a,[190,190,196],'metal','bridge');
+  box(b.x+Math.cos(b.a)*12,gy+12.4,b.z+Math.sin(b.a)*12,1.2,2.6,120,b.a,[190,190,196],'metal','bridge');
+  for(let i=-2;i<=2;i++)box(b.x+Math.sin(b.a)*i*26,gy-14,b.z-Math.cos(b.a)*i*26,6,26,6,b.a,[128,124,118],'concrete','bridge');
+  sprite(b.x,gy+28,b.z,b.name,14);}
+ /* حدود نهاية العالم: حواجز على خط الحدود القريب */
+ const bpts=SYRIA.map(p=>ll(p[0],p[1]));
+ for(let i=0;i<bpts.length;i++){const a=bpts[i],b=bpts[(i+1)%bpts.length];
+  const segD=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(segD/90);
+  for(let k=0;k<n;k++){const x=lerp(a[0],b[0],k/n),z=lerp(a[1],b[1],k/n);
+   if(!near(x,z,1700))continue;const lonlat=toLL(x,z);
+   if(lonlat[0]<coastLon(lonlat[1])+0.05&&lonlat[1]>34.5&&lonlat[1]<36.75)continue; /* البحر غربا */
+   const gy=groundY(x,z),ang=Math.atan2(b[0]-a[0],-(b[1]-a[1]));
+   box(x,gy,z,3.2,7,86,ang,[196,164,60],'concrete','border');instDrawn++;}}
+ /* داخليات حمص من الخارج */
+ for(const it of INTERIORS){if(!near(it.x,it.z,2400))continue;const gy=groundY(it.x,it.z);
+  box(it.x,gy,it.z,44,20,36,0,it.col,'stone','interior');
+  box(it.x,gy,it.z+18.4,9,13,0.8,0,[40,160,80],'glass','interior');
+  sprite(it.x,gy+30,it.z,it.name,15,'#c9ffd9');}
+ /* علامة الهدف والمهمة */
+ const tgt=missionTarget()||S.target;
+ if(tgt){const gy=groundY(tgt.x,tgt.z);
+  cyl(tgt.x,gy,tgt.z,7,90,[255,196,40],'glass','marker',10);
+  sprite(tgt.x,gy+102,tgt.z,'الهدف',17,'#ffe28a');}
+}
+/* ===== رسم السيارات والأشخاص والبوتات ===== */
+function drawCar(x,z,a,col,type,wheelRot,steer,doorOpen,tilt){
+ const gy=groundY(x,z)+(tilt?Math.abs(Math.sin(tilt.p))*1.4:0),s=Math.sin(a),c=Math.cos(a);
+ const L=(lx,ly,lz)=>[x+lx*c+lz*s,gy+ly,z-lx*s+lz*c];
+ const bus=type===2,pick=type===0||type===4||type===5,suv=type===3||type===5;
+ const wdt=bus?2.5:2.05,len=bus?9.5:(type===5?5.4:4.9),bodyH=bus?2.5:(suv?1.2:0.82);
+ box(x,gy+0.32+(tilt?-Math.sin(tilt.p)*1.2:0),z,wdt,bodyH,len,a,col,'paint','car');instDrawn++;
+ if(bus){box(x,gy+0.32+bodyH,z,wdt*0.94,1.15,len*0.96,a,[90,120,150],'glass','car');
+  sprite(x,gy+4.6,z,'سرفيس حمص',10);}
+ else if(pick){const cab=L(0,0.32+bodyH,-len*0.16);
+  box(cab[0],cab[1],cab[2],wdt*0.92,0.85,len*0.42,a,[70,100,128],'glass','car');
+  const bed=L(0,0.32+bodyH*0.72,len*0.30);
+  box(bed[0],bed[1],bed[2],wdt*0.94,0.5,len*0.38,a,[col[0]*0.7,col[1]*0.7,col[2]*0.7],'paint','car');}
+ else{const cab=L(0,0.32+bodyH,-len*0.05);
+  box(cab[0],cab[1],cab[2],wdt*0.9,suv?0.95:0.72,len*(suv?0.62:0.5),a,[70,100,128],'glass','car');}
+ /* أضواء وشبك */
+ const fl=L(-wdt*0.32,0.75,-len/2-0.06),fr=L(wdt*0.32,0.75,-len/2-0.06);
+ const rl=L(-wdt*0.32,0.8,len/2+0.06),rr2=L(wdt*0.32,0.8,len/2+0.06);
+ box(fl[0],fl[1],fl[2],0.5,0.34,0.14,a,S.lights?[255,240,180]:[230,226,200],'glass','car');
+ box(fr[0],fr[1],fr[2],0.5,0.34,0.14,a,S.lights?[255,240,180]:[230,226,200],'glass','car');
+ box(rl[0],rl[1],rl[2],0.5,0.3,0.14,a,[200,40,36],'glass','car');
+ box(rr2[0],rr2[1],rr2[2],0.5,0.3,0.14,a,[200,40,36],'glass','car');
+ if(doorOpen){const d=L(-wdt/2-0.9,0.4,-0.4);
+  box(d[0],d[1],d[2],0.16,1.25,1.7,a-0.9,col,'paint','car');}
+ /* عجلات تدور وتلف */
+ for(const[wx,wz,front]of[[-1,-1,1],[1,-1,1],[-1,1,0],[1,1,0]]){
+  const p=L(wx*wdt*0.48,0.42,wz*len*0.34),wa=a+(front?steer*0.5:0);
+  cyl(p[0],p[1]-0.42,p[2],0.42,0.84,[22,22,26],'stone','wheel',9);
+  const hub=L(wx*wdt*0.52,0.42,wz*len*0.34);
+  box(hub[0],hub[1]-0.2,hub[2],0.12,0.4,0.4,wa+wheelRot,[180,182,188],'metal','wheel');}
+ return gy;
+}
+function drawPerson(x,z,a,ph,col){
+ const gy=groundY(x,z),sw=Math.sin(ph)*0.55;
+ box(x,gy+0.95,z,0.62,0.85,0.36,a,col||[70,90,140],'concrete','person');instDrawn++;
+ box(x,gy+1.82,z,0.42,0.46,0.42,a,[222,184,150],'concrete','person');
+ const s=Math.sin(a),c=Math.cos(a);
+ for(const side of[-1,1]){
+  const lx=side*0.2,lz=(side<0?sw:-sw)*0.5;
+  box(x+lx*c+lz*s,gy,z-lx*s+lz*c,0.24,0.95,0.26,a,[52,52,60],'concrete','person');
+  const ax=side*0.45,az=(side<0?-sw:sw)*0.45;
+  box(x+ax*c+az*s,gy+0.95,z-ax*s+az*c,0.2,0.8,0.22,a,col||[70,90,140],'concrete','person');}
+}
+function spawnBots(){
+ traffic=[];peds=[];police=[];
+ const cols=[[200,60,50],[60,90,180],[230,230,225],[50,50,56],[220,170,60],[90,160,90],[160,160,168]];
+ for(let i=0;i<26;i++){const r=ROADS[i%ROADS.length];
+  traffic.push({road:r,d:hash(i,51)*r.len,dir:i%2?1:-1,speed:14+hash(i,52)*16,
+   col:cols[i%cols.length],type:i%5,x:0,z:0,a:0,servees:i%5===2});}
+ for(let i=0;i<34;i++){const c=CITIES[i%6];
+  peds.push({city:c,x:c.x+(hash(i,61)-0.5)*c[3]*1.4,z:c.z+(hash(i,62)-0.5)*c[3]*1.4,
+   a:hash(i,63)*6.283,ph:hash(i,64)*7,speed:1.2+hash(i,65)*1.1,
+   col:cols[(i+2)%cols.length]});}
+}
+function drawStormAndTracks(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z,tNow=performance.now()*0.001;
+ /* أثر الكفرات على الرمل */
+ for(const t of S.tracks){if(dist2(t.x,t.z,px,pz)>700*700)continue;
+  const gy=groundY(t.x,t.z)+0.62,s=Math.sin(t.a),c=Math.cos(t.a);
+  for(const side of[-0.85,0.85]){
+   const cx2=t.x+side*c,cz2=t.z+side*s;
+   quad(cx2-2.2*s,gy,cz2+2.2*c,cx2+2.2*s,gy,cz2-2.2*c,
+        cx2+2.2*s+0.55*c,gy,cz2-2.2*c+0.55*s,cx2-2.2*s+0.55*c,gy,cz2+2.2*c+0.55*s,
+        [150,116,74,0.75],'ground','tracks');}}
+ /* ظل السيارة: يخفّ ويتمدد مع العاصفة والغيم */
+ if(!S.onFoot){const gy=groundY(S.x,S.z)+0.6,al=0.30*dayF()*(1-S.storm*0.75);
+  const seg=10,rr=2.7+S.storm*1.8;
+  for(let i=0;i<seg;i++){const a1=i/seg*6.283,a2=(i+1)/seg*6.283;
+   quad(S.x,gy,S.z,S.x+Math.cos(a1)*rr,gy,S.z+Math.sin(a1)*rr*0.62,
+        S.x+Math.cos(a2)*rr,gy,S.z+Math.sin(a2)*rr*0.62,S.x,gy,S.z,
+        [30,28,26,al],'ground','carshadow');}}
+ /* غبار ورا الكفرات على الرمل/التراب */
+ const lonNow=S.x/SX+LON0;
+ if(!S.onFoot&&Math.abs(S.speed)>14&&lonNow>37.4){
+  for(let i=0;i<16;i++){const back=3+i*1.5+Math.sin(tNow*7+i)*1.2;
+   const dx=S.x-Math.sin(S.velA)*back+(hash(i,Math.floor(tNow*3))-0.5)*3.4;
+   const dz=S.z+Math.cos(S.velA)*back+(hash(Math.floor(tNow*3),i)-0.5)*3.4;
+   const gy=groundY(dx,dz)+0.8+i*0.34,rr=1.1+i*0.24;
+   quad(dx-rr,gy,dz,dx+rr,gy,dz,dx+rr,gy+rr*1.3,dz,dx-rr,gy+rr*1.3,dz,
+    [216,178,124,0.30],'ground','dust');}}
+ /* جدار العاصفة: طبقات غبار بنية متحركة خلف الشاص */
+ if(S.storm>0.04){const behind=S.stormX;
+  const wx=S.x-Math.sin(S.a)*behind,wz=S.z+Math.cos(S.a)*behind;
+  const s=Math.sin(S.a),c=Math.cos(S.a);
+  for(let i=-14;i<=14;i++){const off=i*115+Math.sin(tNow*0.8+i)*22;
+   const bx=wx+c*off,bz=wz+s*off,gy=groundY(bx,bz);
+   const hTop=120+hash(i,Math.floor(tNow*0.5))*170+S.storm*70;
+   quad(bx-c*72,gy,bz-s*72,bx+c*72,gy,bz+s*72,
+        bx+c*72+Math.sin(tNow+i)*26,gy+hTop,bz+s*72,
+        bx-c*72+Math.sin(tNow+i*1.3)*26,gy+hTop,bz-s*72,
+        [202,154,92,0.13+S.storm*0.20],'ground','stormwall');}
+  if(S.labels)sprite(wx,groundY(wx,wz)+215,wz,'جدار العاصفة الرملية يقترب',19,'#ffe2b0');}
+ /* وسوم عربية تسمّي ما يتغير في منطقة التطعيس */
+ if(S.labels&&!S.onFoot&&lonNow>38.2&&LAT0-S.z/SY>33.9&&LAT0-S.z/SY<35.1){
+  sprite(S.x,groundY(S.x,S.z)+13,S.z,'الشاص يميل وينزلق على الكثيب',15,'#ffffff');
+  sprite(S.x+Math.sin(S.a)*46,groundY(S.x+Math.sin(S.a)*46,S.z-Math.cos(S.a)*46)+17,
+   S.z-Math.cos(S.a)*46,'كثبان الرمل: صعود ونزول',14,'#ffe9c4');
+  sprite(S.x-Math.sin(S.velA)*26,groundY(S.x,S.z)+8,S.z+Math.cos(S.velA)*26,
+   'غبار ورا الكفرات + أثر كفرات',13,'#ffe9c4');}
+}
+function drawBots(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ for(const t of traffic){if(dist2(t.x,t.z,px,pz)>2600*2600)continue;
+  drawCar(t.x,t.z,t.a,t.col,t.type,performance.now()*0.01*t.speed*0.1,0,false);}
+ for(const p of police){if(dist2(p.x,p.z,px,pz)>2600*2600)continue;
+  drawCar(p.x,p.z,p.a,[240,240,244],1,0,0,false);
+  const gy=groundY(p.x,p.z),blink=Math.floor(performance.now()/280)%2;
+  box(p.x,gy+2.15,p.z,1.3,0.32,0.6,p.a,blink?[230,40,40]:[50,90,230],'glass','police');
+  sprite(p.x,gy+4.4,p.z,'شرطة',12,'#ffd9d9');}
+ for(const p of peds){if(dist2(p.x,p.z,px,pz)>900*900)continue;
+  drawPerson(p.x,p.z,p.a,p.ph,p.col);}
+}
+function drawInteriorScene(){
+ const it=S.interior;CB=camBasis();focal=H*1.05;
+ drawSky();
+ /* غرفة داخلية بسيطة */
+ box(0,-0.2,0,46,0.4,36,0,[120,104,84],'concrete','room');
+ box(0,0,-18,46,15,1,0,it.col,'stone','room');
+ box(-23,0,0,1,15,36,0,[it.col[0]*0.8,it.col[1]*0.8,it.col[2]*0.8],'stone','room');
+ box(23,0,0,1,15,36,0,[it.col[0]*0.85,it.col[1]*0.85,it.col[2]*0.85],'stone','room');
+ box(0,15,0,46,1,36,0,[210,204,192],'concrete','room');
+ if(it.id==='gym'){for(let i=0;i<4;i++){box(-16+i*10,0,-12,5,3.4,2.4,0,[60,60,68],'metal','room');
+   cyl(-16+i*10,3.6,-12,2.2,0.7,[40,40,46],'metal','room',9);}
+  box(14,0,4,10,1.2,3,0,[80,80,88],'metal','room');}
+ else if(it.id==='food'){for(let i=0;i<4;i++){cyl(-15+i*10,0,-8,3,2.6,[170,140,100],'stone','room',9);
+   box(-15+i*10,2.6,-8,1.6,0.8,1.6,0,[220,120,60],'concrete','room');}
+  box(0,0,-15,34,3.6,3,0,[150,116,80],'stone','room');}
+ else if(it.id==='wash'||it.id==='paint'){
+  drawCar(0,-6,0.4,CARS[S.carIdx][1],S.carIdx,0,0,false);
+  for(let i=0;i<7;i++)cyl(-14+i*4.6,0,6,1.1,2.6,[200,200,206],'metal','room',7);}
+ else{box(-12,0,-12,14,3.4,5,0,[110,90,120],'concrete','room');
+  box(10,2.5,-17,15,8,0.6,0,[30,40,60],'glass','room');
+  box(14,0,6,8,4.4,4,0,[150,120,86],'stone','room');}
+ drawPerson(S.px,S.pz,S.pa,S.walkPh,[70,90,140]);
+ drawPerson(8,-12,3.1,0,[160,90,70]);
+ cyl(0,0,-4,3.4,0.3,[255,196,40],'glass','marker',12);
+ sprite(0,7,-4,it.act,16,'#ffe28a');
+ box(0,0,17.4,8,11,0.8,0,[40,160,80],'glass','room');
+ sprite(0,13.5,17,'خروج',15,'#c9ffd9');
+ sprite(0,19,-16,it.name,20);
+ flushFaces();
+}
+/* ===== المهمات (24 تتكرر بمكافآت أكبر) ===== */
+const MISSION_DEFS=[];
+(function(){const places=["حماة","طرطوس","اللاذقية","دمشق","حلب","تدمر","درعا","إدلب","الرقة","القامشلي","السويداء","دير الزور"];
+ for(let i=0;i<24;i++){const k=i%6;
+  if(k===0)MISSION_DEFS.push({type:'goto',city:places[i%places.length],text:'روح إلى '+places[i%places.length]});
+  else if(k===1)MISSION_DEFS.push({type:'interior',id:INTERIORS[i%INTERIORS.length].id,text:'ادخل '+INTERIORS[i%INTERIORS.length].name+' وافعل'});
+  else if(k===2)MISSION_DEFS.push({type:'taxi',text:'تاكسي: خذ الراكب ووصّله'});
+  else if(k===3)MISSION_DEFS.push({type:'race',text:'سباق نقاط بوقت'});
+  else if(k===4)MISSION_DEFS.push({type:'steal',text:'اسرق سيارة من الشارع'});
+  else MISSION_DEFS.push({type:'horn',text:'زمّر وفسّح الطريق'});}})();
+function curMission(){return MISSION_DEFS[S.mission%24];}
+function missionTarget(){
+ if(S.mode!=='play')return null;const m=curMission();
+ if(m.type==='goto'){const c=cityByName[m.city];return{x:c.x,z:c.z};}
+ if(m.type==='interior'){const it=INTERIORS.find(v=>v.id===m.id);return{x:it.x,z:it.z};}
+ if(m.type==='taxi')return S.missionStage===0?{x:homs.x-320,z:homs.z+180}:{x:homs.x+340,z:homs.z-260};
+ if(m.type==='race')return[{x:homs.x,z:homs.z-700},{x:homs.x+650,z:homs.z},{x:homs.x,z:homs.z+700}][S.missionStage%3];
+ return null;
+}
+function reward(base){const amt=base+Math.floor(S.mission/24)*50;S.money+=amt;
+ showMsg('مهمة كاملة +'+amt+' ليرة');S.mission++;S.missionStage=0;S.missionT=0;saveGame();}
+function showMsg(t){S.msg=t;S.msgT=3.4;}
+/* ===== القير العادي وRPM ===== */
+const GEAR_TOP={R:42,N:0,1:48,2:78,3:112,4:148,5:184,6:212};
+const GEAR_SEQ=['R','N',1,2,3,4,5,6];
+function gearLabel(){return S.manual?String(S.gear):(S.speed<-1?'R':'D');}
+function shiftGear(dir){
+ if(!S.manual)return;
+ const i=GEAR_SEQ.indexOf(S.gear),ni=clamp(i+dir,0,GEAR_SEQ.length-1);
+ const ng=GEAR_SEQ[ni];
+ if(ng==='R'&&S.speed>18){showMsg('خفف السرعة قبل الريوس');return;}
+ if(ng!==S.gear){S.gear=ng;beep(520,0.05,0.05);showMsg('القير: '+ng);}
+}
+function calcRPM(gas){
+ if(!S.manual){const t=clamp(Math.abs(S.speed)/190,0,1);return 900+t*4800+(gas?500:0);}
+ if(S.gear==='N')return 900+(gas?4200:0)+Math.sin(performance.now()*0.02)*80;
+ const top=GEAR_TOP[S.gear]||60;
+ return clamp(950+Math.abs(S.speed)/top*5200+(gas?350:0),850,6800);
+}
+/* ===== الصوت ===== */
+let AC=null,engOsc=null,engGain=null;
+function audioInit(){if(AC||!S.sound)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();
+ engOsc=AC.createOscillator();engGain=AC.createGain();
+ engOsc.type='sawtooth';engGain.gain.value=0;engOsc.connect(engGain).connect(AC.destination);engOsc.start();}catch(e){}}
+function beep(f,dur,vol){if(!AC||!S.sound)return;try{const o=AC.createOscillator(),g=AC.createGain();
+ o.frequency.value=f;g.gain.setValueAtTime(vol||0.08,AC.currentTime);
+ g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(dur||0.15));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||0.15));}catch(e){}}
+/* ===== الحفظ ===== */
+function saveGame(){try{localStorage.setItem('gtaHomsV3',JSON.stringify(
+ {money:S.money,health:S.health,hunger:S.hunger,muscle:S.muscle,mission:S.mission,carIdx:S.carIdx,x:S.x,z:S.z}));}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('gtaHomsV3')||'null');
+ if(d&&isFinite(d.money)){S.money=d.money;S.health=clamp(d.health,5,100);S.hunger=clamp(d.hunger,0,100);
+  S.muscle=clamp(d.muscle,0,100);S.mission=d.mission|0;}}catch(e){}}
+/* ===== التحديث ===== */
+function nearestStation(){let best=null,bd=1e18;
+ for(const st of stations){const d=dist2(st.x,st.z,S.x,S.z);if(d<bd){bd=d;best=st;}}
+ return{st:best,d:Math.sqrt(bd)};}
+function update(dt){
+ S.time=(S.time+dt/150)%24; /* يوم كامل ~ ساعة لعب */
+ if(S.msgT>0)S.msgT-=dt;
+ S.hunger=clamp(S.hunger-dt*0.055,0,100);
+ if(S.hunger<=0)S.health=clamp(S.health-dt*0.5,5,100);
+ S.rain=clamp(S.rain+(hash(Math.floor(performance.now()/20000),3)>0.78?dt*0.05:-dt*0.03),0,1);
+ const gas=(keys.w||keys.arrowup||touchIn.gas)?1:0;
+ const brk=(keys.s||keys.arrowdown||touchIn.brk)?1:0;
+ const hb=(keys[' ']||touchIn.hb)?1:0;
+ let steerIn=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0)+touchIn.joyX;
+ steerIn=clamp(steerIn,-1,1);
+ if(S.interior){ /* مشي داخل */
+  const mx=steerIn,mz=((keys.w||keys.arrowup||touchIn.joyY<-0.3)?-1:0)+((keys.s||keys.arrowdown||touchIn.joyY>0.3)?1:0);
+  if(mx||mz){S.pa=Math.atan2(mx,-mz);const sp=(Math.abs(touchIn.joyY)>0.92||keys.shift)?7:4.2;
+   S.px=clamp(S.px+mx*sp*dt,-20,20);S.pz=clamp(S.pz+mz*sp*dt,-15,16);S.walkPh+=dt*9;}
+  return;
+ }
+ if(S.onFoot){
+  const run=(Math.abs(touchIn.joyY)>0.92||keys.shift)?1:0;
+  let mx=steerIn,mz=0;
+  if(keys.w||keys.arrowup)mz-=1;if(keys.s||keys.arrowdown)mz+=1;
+  if(Math.abs(touchIn.joyY)>0.18)mz+=touchIn.joyY;
+  if(mx||mz){const targetA=S.camYaw+Math.atan2(mx,-mz);
+   let da=((targetA-S.pa+Math.PI*3)%(Math.PI*2))-Math.PI;
+   S.pa+=clamp(da,-dt*10,dt*10);
+   const sp=run?8.5:4.6;
+   const nx=S.px+Math.sin(S.pa)*sp*dt,nz=S.pz-Math.cos(S.pa)*sp*dt;
+   if(checkBorder(nx,nz)){S.px=nx;S.pz=nz;}S.walkPh+=dt*(run?12:8.5);}
+  S.speed=0;S.rpm=900;
+ }else{
+  /* قيادة */
+  const topCar=CARS[S.carIdx][2];
+  S.steer=lerp(S.steer,steerIn,1-Math.exp(-dt*7));
+  const grip=S.rain>0.4?0.72:1;
+  if(S.manual){
+   if(S.gear==='R'){if(gas)S.speed-=dt*26*(1-Math.abs(S.speed)/GEAR_TOP.R);
+    if(brk)S.speed+=dt*42*Math.sign(-S.speed||1)*0+dt*42*(S.speed<0?1:0);}
+   else if(S.gear!=='N'){const top=Math.min(GEAR_TOP[S.gear],topCar);
+    if(gas&&S.fuel>0){const torque=[0,34,27,21,16,12,9][S.gear]||12;
+     const lug=S.speed<top*0.22&&S.gear>1?0.45:1;
+     S.speed+=dt*torque*lug*grip*(1-clamp(S.speed/top,0,1)*0.92);}
+    if(brk)S.speed-=dt*46;}
+   else if(brk)S.speed-=dt*46*Math.sign(S.speed);
+  }else{
+   if(gas&&S.fuel>0)S.speed+=dt*30*grip*(1-clamp(S.speed/topCar,0,1)*0.9);
+   if(brk){if(S.speed>2)S.speed-=dt*48;else S.speed-=dt*24*(1-Math.abs(S.speed)/42);}
+  }
+  if(hb)S.speed-=dt*58*Math.sign(S.speed);
+  if(!gas)S.speed-=dt*(S.manual&&S.gear!=='N'?5.5:2.6)*Math.sign(S.speed);
+  S.speed-=S.speed*dt*0.12;
+  if(Math.abs(S.speed)<0.25&&!gas&&!(brk&&!S.manual))S.speed=0;
+  S.speed=clamp(S.speed,-46,topCar+8);
+  if(S.manual&&S.gear!=='R'&&S.gear!=='N')S.speed=Math.min(S.speed,Math.min(GEAR_TOP[S.gear],topCar)+4);
+  S.rpm=calcRPM(gas);
+  const v=S.speed/3.6; /* م/ثا */
+  const turn=S.steer*clamp(Math.abs(v)/9,0,1)*1.05/(1+Math.abs(v)*0.028)*Math.sign(v||1);
+  S.a+=turn*dt*grip;
+  /* الشاص يطعّس: ميل/انحدار حسب ميل الكثيب + انزلاق جانبي على الرمل */
+  const lonNow=S.x/SX+LON0,latNow=LAT0-S.z/SY;
+  const onSand=lonNow>37.7||(lonNow>38.3&&latNow>34.0&&latNow<35.0);
+  const gx=(groundY(S.x+7,S.z)-groundY(S.x-7,S.z))/14;
+  const gz=(groundY(S.x,S.z+7)-groundY(S.x,S.z-7))/14;
+  const slopeAlong=gx*Math.sin(S.a)-gz*Math.cos(S.a);
+  const slopeSide=gx*Math.cos(S.a)+gz*Math.sin(S.a);
+  S.pitchCar=lerp(S.pitchCar,clamp(Math.atan(slopeAlong),-0.62,0.62),dt*5);
+  S.rollCar=lerp(S.rollCar,clamp(Math.atan(slopeSide)+S.steer*clamp(Math.abs(v)/40,0,1)*0.16,-0.7,0.7),dt*5);
+  if(onSand){S.speed-=slopeAlong*dt*30; /* الصعود يثقّل والنزول يسرّع */
+   S.slide=lerp(S.slide,clamp(-slopeSide*0.55+S.steer*clamp(Math.abs(v)/36,0,1)*0.34,-0.65,0.65),dt*2.2);}
+  else S.slide=lerp(S.slide,S.steer*clamp(Math.abs(v)/60,0,1)*0.10,dt*3);
+  S.velA=S.a+S.slide*Math.sign(v||1);
+  const nx=S.x+Math.sin(S.velA)*v*dt,nz=S.z-Math.cos(S.velA)*v*dt;
+  /* أثر كفرات على الرمل */
+  if(onSand&&Math.abs(S.speed)>6&&performance.now()-S.lastTrack>90){
+   S.lastTrack=performance.now();
+   S.tracks.push({x:S.x,z:S.z,a:S.velA});if(S.tracks.length>900)S.tracks.shift();}
+  /* جدار عاصفة رملية يتحرك في البادية خلف الشاص */
+  const inBadia=lonNow>37.9&&latNow>33.9&&latNow<35.3;
+  if(inBadia){S.stormX+=dt*26;if(S.stormX>2600)S.stormX=-400;
+   S.storm=lerp(S.storm,clamp(1.15-Math.abs(S.stormX-700)/1500,0.12,1),dt*0.7);
+   S.speed-=S.storm*dt*3.2*Math.sign(S.speed); /* رياح العاصفة تقاوم */
+  }else S.storm=lerp(S.storm,0,dt*0.5);
+  if(checkBorder(nx,nz)){S.x=nx;S.z=nz;}else{S.speed*=0.25;S.shake=0.5;}
+  S.y=groundY(S.x,S.z);
+  S.fuel=clamp(S.fuel-Math.abs(v)*dt*0.0045-(gas?dt*0.05:0),0,100);
+  /* اصطدام مبانٍ ومرور */
+  for(const b of buildings){if(dist2(b.x,b.z,S.x,S.z)>60*60)continue;
+   if(Math.abs(S.x-b.x)<b.w/2+2.2&&Math.abs(S.z-b.z)<b.d/2+2.2){
+    S.x+=Math.sign(S.x-b.x||1)*2.4;S.z+=Math.sign(S.z-b.z||1)*2.4;
+    if(Math.abs(S.speed)>28){S.damage=clamp(S.damage+9,0,100);S.shake=0.8;beep(90,0.25,0.16);}
+    S.speed*=0.35;}}
+  for(const t of traffic){if(dist2(t.x,t.z,S.x,S.z)<30){
+   if(Math.abs(S.speed)>24){S.damage=clamp(S.damage+7,0,100);S.stars=clamp(S.stars+1,0,5);S.shake=0.7;}
+   S.speed*=0.4;t.speed=Math.max(t.speed,20);}}
+  /* كاميرات سرعة */
+  for(const cm of cameras){if(cm.cool>0)cm.cool-=dt;
+   if(cm.cool<=0&&dist2(cm.x,cm.z,S.x,S.z)<34*34&&Math.abs(S.speed)>cm.limit+8){
+    cm.cool=25;S.flash=0.35;const fine=60;
+    S.money=Math.max(0,S.money-fine);S.stars=clamp(S.stars+1,0,5);
+    showMsg('كاميرا سرعة! مخالفة '+fine+' ليرة');beep(1200,0.18,0.1);}}
+  if(S.hornT>0)S.hornT-=dt;
+ }
+ /* بوتات مرور على الطرق */
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ for(const t of traffic){
+  t.d+=t.dir*t.speed*dt;
+  if(t.d>t.road.len-40)t.dir=-1;if(t.d<40)t.dir=1;
+  const p=roadPoint(t.road,t.d);
+  const lane=t.dir>0?4.2:-4.2;
+  t.x=p.x+Math.cos(p.a)*lane;t.z=p.z+Math.sin(p.a)*lane;
+  t.a=p.a+(t.dir>0?0:Math.PI);
+  if(dist2(t.x,t.z,px,pz)>5200*5200){ /* إعادة تدوير قرب اللاعب على طريق قريب */
+   let best=ROADS[0],bd=1e18;
+   for(const r of ROADS)for(let d=0;d<r.len;d+=900){const q=roadPoint(r,d);
+    const dd=dist2(q.x,q.z,px,pz);if(dd<bd){bd=dd;best=r;t.d=d;}}
+   t.road=best;t.d=clamp(t.d+(hash(t.x,t.z)-0.5)*2400,60,best.len-60);}
+  if(S.hornT>0&&dist2(t.x,t.z,S.x,S.z)<70*70)t.speed=Math.min(34,t.speed+dt*22);
+ }
+ for(const p of peds){
+  p.ph+=dt*8;p.x+=Math.sin(p.a)*p.speed*dt;p.z-=Math.cos(p.a)*p.speed*dt;
+  if(dist2(p.x,p.z,p.city.x,p.city.z)>p.city[3]*p.city[3]*0.85)p.a+=Math.PI*0.9;
+  if(!S.onFoot&&Math.abs(S.speed)>30&&dist2(p.x,p.z,S.x,S.z)<26*26)
+   p.a=Math.atan2(p.x-S.x,-(p.z-S.z)); /* يهرب */
+ }
+ /* شرطة */
+ if(S.stars>0&&police.length<Math.min(3,S.stars)){
+  police.push({x:S.x-Math.sin(S.a)*90,z:S.z+Math.cos(S.a)*90,a:S.a,speed:0});}
+ if(S.stars===0)police=[];
+ for(const p of police){
+  const ta=Math.atan2(S.x-p.x,-(S.z-p.z));
+  let da=((ta-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;
+  p.a+=clamp(da,-dt*1.7,dt*1.7);
+  p.speed=lerp(p.speed,clamp(Math.abs(S.speed)+16,26,175),dt*0.7);
+  p.x+=Math.sin(p.a)*p.speed/3.6*dt;p.z-=Math.cos(p.a)*p.speed/3.6*dt;
+  if(dist2(p.x,p.z,S.x,S.z)<64&&Math.abs(S.speed)<9){
+   const fine=80*S.stars;S.money=Math.max(0,S.money-fine);S.stars=0;police=[];
+   showMsg('قبضت عليك الشرطة! غرامة '+fine);beep(300,0.4,0.14);}}
+ /* مهمات */
+ const m=curMission(),tgt=missionTarget();
+ if(m.type==='race'){S.missionT+=dt;
+  if(S.missionT>95){showMsg('انتهى وقت السباق');S.mission++;S.missionStage=0;S.missionT=0;}}
+ if(tgt&&dist2(tgt.x,tgt.z,px,pz)<(m.type==='goto'?420*420:46*46)){
+  if(m.type==='taxi'&&S.missionStage===0){S.missionStage=1;showMsg('ركب الراكب، وصّله للهدف');}
+  else if(m.type==='race'&&S.missionStage<2){S.missionStage++;showMsg('نقطة '+(S.missionStage)+'/3');}
+  else if(m.type!=='interior')reward(m.type==='goto'?260:180);}
+ /* كاميرا: تثبت واقفا، ترجع ببطء أثناء المشي للأمام فقط */
+ S.revCam=!S.onFoot&&((S.manual&&S.gear==='R')||S.speed<-3);
+ if(S.camHold>0)S.camHold-=dt;
+ else if(!S.onFoot&&S.speed>26&&!S.revCam){
+  let da=((S.a-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+  S.camYaw+=da*Math.min(1,dt*0.85);}
+ else if(S.onFoot&&(keys.w||keys.arrowup)){
+  let da=((S.pa-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+  S.camYaw+=da*Math.min(1,dt*1.6);}
+ S.blur=clamp((Math.abs(S.speed)-85)/130,0,0.55);
+ if(S.shake>0)S.shake-=dt;if(S.flash>0)S.flash-=dt;
+ if(engOsc&&S.sound){engOsc.frequency.value=42+S.rpm*0.028;
+  engGain.gain.value=S.onFoot?0:0.028+clamp(S.rpm/6800,0,1)*0.05;}
+}
+function checkBorder(nx,nz){
+ const lon=nx/SX+LON0,lat=LAT0-nz/SY;
+ /* موانئ طرطوس/اللاذقية مسموحة على الرصيف */
+ for(const nm of["طرطوس","اللاذقية"]){const c=cityByName[nm];
+  if(Math.abs(nx-(c.x-330))<190&&Math.abs(nz-c.z)<300)return true;}
+ if(lat>34.5&&lat<36.75&&lon<coastLon(lat)-0.012){
+  if(S.msgT<=0)showMsg('البحر غربًا — نهاية العالم، ارجع للشاطئ');return false;}
+ if(!inSyria(lon,lat)){
+  if(S.msgT<=0)showMsg('حاجز الحدود — نهاية عالم سوريا');return false;}
+ return true;
+}
+/* ===== المشهد الرئيسي + Motion Blur + Color Grading ===== */
+function setupCamera(){
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ const gy=groundY(px,pz);
+ if(S.interior){cam={x:S.px*0.35,y:13,z:S.pz+25,yaw:S.camYaw*0.25,pitch:-0.34};return;}
+ if(S.camMode===1&&!S.onFoot){ /* داخلية: يدين ودركسون بالواجهة */
+  cam={x:S.x+Math.sin(S.a)*0.4,y:gy+1.85,z:S.z-Math.cos(S.a)*0.4,yaw:S.a,pitch:-0.05};return;}
+ if(S.camMode===2){cam={x:px,y:gy+150,z:pz+55,yaw:0,pitch:-1.15};return;}
+ /* شخص ثالث: سحب يدور ويثبت واقفا، ريوس من الأمام، مشي ورا الشخصية */
+ let yaw=S.camYaw;
+ if(S.revCam)yaw=S.a+Math.PI; /* كاميرا قدام السيارة تنظر لورا */
+ const dist=S.onFoot?8.5:S.camDist;
+ const back=yaw+Math.PI;
+ cam={x:px+Math.sin(back)*Math.cos(S.camPitch)*dist,
+      y:gy+(S.onFoot?2.0:2.6)-Math.sin(S.camPitch)*dist,
+      z:pz-Math.cos(back)*Math.cos(S.camPitch)*dist,
+      yaw:yaw,pitch:S.camPitch};
+ if(S.shake>0){cam.x+=(Math.random()-0.5)*S.shake*1.6;cam.y+=(Math.random()-0.5)*S.shake*1.2;}
+ const cg=groundY(cam.x,cam.z)+1.4;if(cam.y<cg)cam.y=cg;
+}
+function render(){
+ focal=H*1.02*(1+clamp(Math.abs(S.speed)/900,0,0.16));
+ setupCamera();CB=camBasis();
+ /* Motion Blur تقريبي: إبقاء أثر الإطار السابق حسب السرعة */
+ if(S.blur>0.03&&S.mode==='play'){
+  ctx.fillStyle=`rgba(20,20,24,${1-S.blur})`;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=S.blur*0.85;ctx.drawImage(cv,0,0,cv.width,cv.height,0,0,W,H);
+  ctx.globalAlpha=1;
+ }
+ if(S.mapOpen){drawFullMap();postFX();return;}
+ drawSky();
+ if(S.interior){drawInteriorScene();drawHUD();postFX();return;}
+ drawGround();drawRoadsRivers();drawCityInstances();drawLandmarks();
+ drawStormAndTracks();drawBots();
+ if(!S.onFoot)drawCar(S.x,S.z,S.a,CARS[S.carIdx][1],S.carIdx,
+   performance.now()*0.02*Math.abs(S.speed)*0.06,S.steer,false,{p:S.pitchCar,r:S.rollCar});
+ else{drawCar(S.x,S.z,S.a,CARS[S.carIdx][1],S.carIdx,0,0,true);
+  drawPerson(S.px,S.pz,S.pa,S.walkPh,[70,90,140]);}
+ flushFaces();
+ if(S.camMode===1&&!S.onFoot)drawCockpit();
+ drawRain();drawHUD();postFX();
+}
+function drawCockpit(){
+ /* دركسون ويدي الشخصية وعدادات */
+ ctx.fillStyle='#17171a';ctx.fillRect(0,H*0.78,W,H*0.22);
+ ctx.strokeStyle='#2c2c30';ctx.lineWidth=16;
+ ctx.beginPath();ctx.arc(W/2,H*0.98,H*0.30,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ ctx.save();ctx.translate(W/2,H*0.98);ctx.rotate(S.steer*1.5);
+ ctx.strokeStyle='#3a3a40';ctx.lineWidth=13;
+ ctx.beginPath();ctx.moveTo(-H*0.28,0);ctx.lineTo(H*0.28,0);ctx.stroke();
+ ctx.fillStyle='#222228';ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();
+ ctx.fillStyle='#e8b98f'; /* اليدان */
+ ctx.beginPath();ctx.ellipse(-H*0.27,-8,30,20,0.5,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(H*0.27,-8,30,20,-0.5,0,7);ctx.fill();
+ ctx.restore();
+ gauge(W*0.30,H*0.90,52,Math.abs(S.speed)/212,'كم/سا',Math.round(Math.abs(S.speed)));
+ gauge(W*0.70,H*0.90,52,S.rpm/6800,'RPM',Math.round(S.rpm/100)/10+'k');
+}
+function gauge(x,y,r,t,label,val){
+ ctx.fillStyle='rgba(18,18,20,.82)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.strokeStyle='#777';ctx.lineWidth=3;ctx.stroke();
+ const a0=Math.PI*0.75,a1=Math.PI*2.25,a=a0+(a1-a0)*clamp(t,0,1);
+ ctx.strokeStyle=t>0.82?'#e8e8e8':'#bdbdbd';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r*0.78,y+Math.sin(a)*r*0.78);ctx.stroke();
+ ctx.fillStyle='#eee';ctx.font='bold 17px Tahoma';ctx.textAlign='center';
+ ctx.fillText(val,x,y+r*0.52);ctx.font='12px Tahoma';ctx.fillStyle='#bbb';
+ ctx.fillText(label,x,y+r*0.78);
+}
+function drawRain(){
+ if(S.rain<0.25)return;ctx.strokeStyle='rgba(190,215,240,.5)';ctx.lineWidth=1.4;
+ const t=performance.now()*0.9;
+ ctx.beginPath();
+ for(let i=0;i<130*S.rain;i++){const x=(hash(i,71)*W+t*0.35)%W,y=(hash(i,72)*H+t)%H;
+  ctx.moveTo(x,y);ctx.lineTo(x-5,y+17);}
+ ctx.stroke();
+}
+function postFX(){
+ /* Color Grading سينمائي: دفء/برودة حسب الوقت + فينييت + خطوط سرعة */
+ const warm=S.time>16.5||S.time<7.5;
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,warm?'rgba(255,150,60,.10)':'rgba(60,120,200,.07)');
+ g.addColorStop(0.55,'rgba(0,0,0,0)');
+ g.addColorStop(1,'rgba(10,16,34,.16)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(S.storm>0.05){ctx.fillStyle=`rgba(198,140,74,${S.storm*0.20})`;ctx.fillRect(0,0,W,H);}
+ const vg=ctx.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.95);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(Math.abs(S.speed)>105){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;
+  const t=performance.now()*0.05;ctx.beginPath();
+  for(let i=0;i<26;i++){const side=i%2?1:-1,y=hash(i,Math.floor(t/6))*H;
+   const x=side<0?hash(i,81)*W*0.16:W-hash(i,81)*W*0.16;
+   ctx.moveTo(x,y);ctx.lineTo(x-side*(40+Math.abs(S.speed)*0.35),y);}
+  ctx.stroke();}
+ if(S.flash>0){ctx.fillStyle=`rgba(255,255,255,${S.flash*1.6})`;ctx.fillRect(0,0,W,H);}
+}
+/* ===== الميني ماب: يدور مع السيارة ويكبر/يصغر حسب السرعة ===== */
+function minimapRadius(){return lerp(210,1050,clamp(Math.abs(S.speed)/175,0,1));}
+function drawMinimap(){
+ const cx=86,cy=96,R=72,range=minimapRadius(),sc=R/range;
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ const heading=S.onFoot?S.pa:S.a;
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+ ctx.fillStyle='rgba(24,32,26,.88)';ctx.fillRect(cx-R,cy-R,R*2,R*2);
+ const rot=(x,z)=>{const dx=x-px,dz=z-pz;
+  const c=Math.cos(-heading),s=Math.sin(-heading);
+  return[cx+(dx*c-dz*s)*sc,cy+(dx*s+dz*c)*sc];};
+ /* بحر ومدن وطرق وأنهار */
+ ctx.strokeStyle='rgba(90,170,230,.9)';ctx.lineWidth=3;
+ for(const r of RIVERS){ctx.beginPath();r.pts.forEach((p,i)=>{
+  const q=rot(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+ ctx.strokeStyle='rgba(235,230,210,.95)';ctx.lineWidth=2.4;
+ for(const r of ROADS){ctx.beginPath();r.pts.forEach((p,i)=>{
+  const q=rot(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+ for(const c of CITIES){const q=rot(c.x,c.z);
+  if(Math.hypot(q[0]-cx,q[1]-cy)>R)continue;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],c[4]>=3?4:2.6,0,7);ctx.fill();
+  if(range<650&&c[4]>=2){ctx.font='bold 10px Tahoma';ctx.textAlign='center';ctx.fillText(c[0],q[0],q[1]-8);}}
+ for(const it of INTERIORS){const q=rot(it.x,it.z);
+  if(Math.hypot(q[0]-cx,q[1]-cy)>R)continue;
+  ctx.fillStyle='#7dff9a';ctx.beginPath();ctx.arc(q[0],q[1],3.4,0,7);ctx.fill();}
+ const tgt=missionTarget()||S.target;
+ if(tgt){let q=rot(tgt.x,tgt.z);const d=Math.hypot(q[0]-cx,q[1]-cy);
+  if(d>R-10){q=[cx+(q[0]-cx)/d*(R-12),cy+(q[1]-cy)/d*(R-12)];}
+  ctx.fillStyle='#ffd24d';ctx.beginPath();ctx.arc(q[0],q[1],5.5,0,7);ctx.fill();
+  ctx.strokeStyle='#7a4a12';ctx.lineWidth=2;ctx.stroke();}
+ /* سهم اللاعب ثابت للأعلى لأن الخريطة تدور */
+ ctx.fillStyle='#fff';ctx.beginPath();
+ ctx.moveTo(cx,cy-11);ctx.lineTo(cx-7,cy+8);ctx.lineTo(cx+7,cy+8);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();
+ ctx.restore();
+ ctx.strokeStyle='#888';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+ /* مؤشر الشمال يدور عكس الاتجاه */
+ const na=-heading;
+ ctx.fillStyle='#eee';ctx.font='bold 14px Tahoma';ctx.textAlign='center';
+ ctx.fillText('ش',cx+Math.sin(na)*(R-13),cy-Math.cos(na)*(R-13)+5);
+ ctx.font='11px Tahoma';ctx.fillStyle='#ccc';
+ ctx.fillText(Math.round(range)+'م',cx,cy+R+15);
+}
+function drawHUD(){
+ if(S.mapOpen)return;
+ drawMinimap();
+ /* إحصائيات */
+ const bars=[['الصحة',S.health,'#e8e8e8'],['الشبع',S.hunger,'#bdbdbd'],['عضلات',S.muscle,'#9a9a9a']];
+ bars.forEach((b,i)=>{const y=196+i*17;
+  ctx.fillStyle='rgba(15,15,17,.72)';ctx.fillRect(16,y,128,13);
+  ctx.fillStyle=b[2];ctx.fillRect(18,y+2,124*clamp(b[1],0,100)/100,9);
+  ctx.fillStyle='#eee';ctx.font='bold 10.5px Tahoma';ctx.textAlign='right';
+  ctx.fillText(b[0]+' '+Math.round(b[1]),140,y+10.5);});
+ /* مهمة وفلوس ووقت ونجوم */
+ const m=curMission(),tgt=missionTarget();
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ ctx.fillStyle='rgba(15,15,17,.78)';
+ const mw=Math.min(W-190,560);ctx.fillRect(W/2-mw/2,10,mw,44);
+ ctx.fillStyle='#f2f2f2';ctx.font='bold 16px Tahoma';ctx.textAlign='center';
+ let mt='المهمة '+(S.mission%24+1)+'/24: '+m.text;
+ if(tgt)mt+=' — '+Math.round(Math.hypot(tgt.x-px,tgt.z-pz))+'م';
+ if(m.type==='race')mt+=' — '+Math.max(0,95-S.missionT).toFixed(0)+'ث';
+ ctx.fillText(mt,W/2,30);
+ ctx.font='12.5px Tahoma';ctx.fillStyle='#ccc';
+ const nearCity=CITIES.reduce((a,c)=>dist2(c.x,c.z,px,pz)<dist2(a.x,a.z,px,pz)?c:a,CITIES[0]);
+ ctx.fillText('أقرب مدينة: '+nearCity[0]+' • درعا-القامشلي '+ROUTE_KM.toFixed(1)+'كم لعب ≈ '+ROUTE_MIN.toFixed(0)+' دقيقة بكروز 160',W/2,48);
+ ctx.textAlign='left';ctx.font='bold 19px Tahoma';ctx.fillStyle='#f2f2f2';
+ ctx.fillText(S.money+' ليرة',W-168,32);
+ const hh=Math.floor(S.time),mm=Math.floor((S.time-hh)*60);
+ ctx.font='15px Tahoma';ctx.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(S.rain>0.4?' مطر':''),W-168,54);
+ ctx.font='18px Tahoma';ctx.fillText('★'.repeat(S.stars)+'☆'.repeat(5-S.stars),W-168,78);
+ /* عداد سرعة/RPM/قير */
+ if(!S.onFoot&&S.camMode!==1){
+  gauge(W/2-158,H-92,60,Math.abs(S.speed)/212,'كم/سا',Math.round(Math.abs(S.speed)));
+  gauge(W/2-18,H-92,60,S.rpm/6800,'RPM ×1000',(S.rpm/1000).toFixed(1));
+  ctx.fillStyle='rgba(15,15,17,.85)';ctx.beginPath();ctx.arc(W/2-88,H-176,30,0,7);ctx.fill();
+  ctx.strokeStyle='#999';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 30px Tahoma';ctx.textAlign='center';
+  ctx.fillText(gearLabel(),W/2-88,H-165);
+  ctx.font='11px Tahoma';ctx.fillStyle='#bbb';
+  ctx.fillText(S.manual?'قير عادي +/−':'أوتوماتيك',W/2-88,H-140);
+  /* بنزين وضرر */
+  ctx.fillStyle='rgba(15,15,17,.72)';ctx.fillRect(W/2-220,H-32,260,12);
+  ctx.fillStyle='#d8d8d8';ctx.fillRect(W/2-218,H-30,256*S.fuel/100,8);
+  ctx.fillStyle='#eee';ctx.font='bold 10.5px Tahoma';ctx.textAlign='right';
+  ctx.fillText('بنزين '+Math.round(S.fuel)+'٪ ضرر '+Math.round(S.damage)+'٪',W/2+36,H-22.5);
+ }
+ if(S.revCam){ctx.fillStyle='rgba(15,15,17,.8)';ctx.fillRect(W/2-130,62,260,34);
+  ctx.fillStyle='#fff';ctx.font='bold 17px Tahoma';ctx.textAlign='center';
+  ctx.fillText('ريوس — الكاميرا من الأمام',W/2,84);}
+ if(S.msgT>0){ctx.fillStyle='rgba(15,15,17,.85)';
+  const w=ctx.measureText(S.msg).width+70;ctx.fillRect(W/2-w/2,H*0.20,w,42);
+  ctx.fillStyle='#fff';ctx.font='bold 19px Tahoma';ctx.textAlign='center';
+  ctx.fillText(S.msg,W/2,H*0.20+28);}
+ if(S.tech)drawTechPanel();
+ /* وسوم منطقة التطعيس: وش يتغير بالضبط */
+ const lonNow=S.x/SX+LON0,latNow=LAT0-S.z/SY;
+ if(!S.onFoot&&lonNow>38.2&&latNow>33.9&&latNow<35.1)drawDuneLegend();
+ ctx.font='11px Tahoma';ctx.fillStyle='rgba(240,240,240,.75)';ctx.textAlign='left';
+ ctx.fillText('وجوه '+S.faceCount+' • مثيلات '+S.instCount+' • دفعات '+S.batchCount+' • LOD '+S.lod,14,H-12);
+}
+function drawTechPanel(){
+ const lines=[
+ 'تقنيات v3 (تقريبات Canvas مصرّح بها، مو WebGL كامل):',
+ '1) Erosion Noise: قنوات وديان محفورة بسفوح الساحل/قاسيون/الشيخ/النبي يونس',
+ '2) Instancing: تجميع رسم مبانٍ/أشجار/أعمدة/نوافذ بدفعات مواد (Canvas لا GPU)',
+ '3) PBR تقريبي: خشونة/معدنية أسفلت/حجر/زجاج/معدن/ماء + لمعة GGX تقريبية',
+ '4) Atmospheric Scattering: أفق وضباب مسافة وانزياح أزرق وتوهج شمس',
+ '5) Volumetric Clouds تقريبي: طبقات كرات ضجيج متحركة + ظل أرضي',
+ '6) Motion Blur حسب السرعة + Color Grading سينمائي وفينييت',
+ 'وجوه الإطار '+S.faceCount+' • مثيلات '+S.instCount+' • دفعات '+S.batchCount+' • LOD '+S.lod];
+ const w=Math.min(W-30,700),h=lines.length*23+18,x=W/2-w/2,y=104;
+ ctx.fillStyle='rgba(14,14,16,.90)';ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle='#777';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+ ctx.textAlign='right';lines.forEach((l,i)=>{
+  ctx.font=(i===0?'bold 16px':'13.5px')+' Tahoma';
+  ctx.fillStyle=i===0?'#fff':'#ddd';ctx.fillText(l,x+w-14,y+28+i*23);});
+}
+function drawDuneLegend(){
+ const lines=[
+ 'تطعيس الشاص بالبادية — وش يتغير:',
+ 'الرمل: كثبان تصعد وتنزل، لونها يفتح، وأثر كفرات يبقى وراك',
+ 'السيارة: الشاص يميل وينزلق جانبيًا، الصعود يثقّله والنزول يسرّعه',
+ 'الجبل: قنوات تآكل وثلج قمم، ويبهت لونه إذا غطّاه غبار العاصفة',
+ 'السما: تصفرّ ثم تحمرّ بنية كل ما قرب جدار العاصفة',
+ 'الظل: ظل الشاص يخفّ ويتمدد مع الغبار، وظلال الغيوم تتحرك',
+ 'الغبار: سحابة ورا الكفرات تكبر مع السرعة على الرمل',
+ 'العاصفة: جدار غبار متحرك خلفك، رياحه تقاومك والرؤية تنقص'];
+ const w=Math.min(W-30,452),h=lines.length*21+16,x=14,y=262;
+ ctx.fillStyle='rgba(16,14,12,.88)';ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+ ctx.textAlign='right';lines.forEach((l,i)=>{
+  ctx.font=(i===0?'bold 15px':'12px')+' Tahoma';
+  ctx.fillStyle=i===0?'#fff':'#eee';ctx.fillText(l,x+w-12,y+26+i*21);});
+}
+/* ===== خريطة 3 مستويات: سحب وتكبير وهدف ===== */
+function mapLevel(){return S.mapScale<0.045?1:(S.mapScale<0.42?2:3);}
+function drawFullMap(){
+ ctx.fillStyle='#141a16';ctx.fillRect(0,0,W,H);
+ const sc=S.mapScale,cx=W/2,cy=H/2;
+ const P=(x,z)=>[cx+(x-S.mapCX)*sc,cy+(z-S.mapCZ)*sc];
+ const lvl=mapLevel();
+ /* بحر وشكل سوريا */
+ ctx.fillStyle='#1d4e6e';ctx.fillRect(0,0,W,H);
+ ctx.beginPath();SYRIA.forEach((p,i)=>{const q=ll(p[0],p[1]),s=P(q[0],q[1]);
+  i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});ctx.closePath();
+ ctx.fillStyle=lvl===1?'#8a9a6a':'#7d8f62';ctx.fill();
+ ctx.strokeStyle='#f2f2f2';ctx.lineWidth=2.4;ctx.stroke();
+ ctx.fillStyle='#bfe0f2';ctx.font='bold 17px Tahoma';ctx.textAlign='center';
+ const sea=P(...ll(35.45,35.4));ctx.fillText('البحر المتوسط',sea[0],sea[1]);
+ /* تضاريس تقريبية مستوى 1/2 */
+ if(lvl<3)for(const p of PEAKS){const q=P(p.x,p.z);
+  ctx.fillStyle=p[3]>300?'#eef2f6':'#6f7f5c';
+  ctx.beginPath();ctx.moveTo(q[0],q[1]-13);ctx.lineTo(q[0]-15,q[1]+10);ctx.lineTo(q[0]+15,q[1]+10);
+  ctx.closePath();ctx.fill();
+  if(lvl===2){ctx.fillStyle='#fff';ctx.font='11.5px Tahoma';ctx.fillText(p[0],q[0],q[1]+24);}}
+ for(const l of LAKES){const q=P(l.x,l.z);ctx.fillStyle='#3f83b4';
+  ctx.beginPath();ctx.ellipse(q[0],q[1],l[3]*sc,l[4]*sc,0,0,7);ctx.fill();
+  if(lvl>=2){ctx.fillStyle='#dff2ff';ctx.font='11.5px Tahoma';ctx.fillText(l[0],q[0],q[1]);}}
+ ctx.strokeStyle='#4d94c4';ctx.lineWidth=Math.max(2,26*sc);
+ for(const r of RIVERS){ctx.beginPath();r.pts.forEach((p,i)=>{const q=P(p[0],p[1]);
+  i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();
+  if(lvl>=2){const q=P(r.pts[1][0],r.pts[1][1]);ctx.fillStyle='#dff2ff';
+   ctx.font='12px Tahoma';ctx.fillText(r[0],q[0]+18,q[1]);}}
+ /* طرق */
+ for(const r of ROADS){ctx.strokeStyle=r[3]?'#f0e6c8':'#cbbfa2';
+  ctx.lineWidth=clamp(r[2]*sc,1.6,15);ctx.beginPath();
+  r.pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+ /* مستوى 3: شوارع مدينة بأسماء ومحلات وكراجات وسرفيس ومهمات */
+ if(lvl===3){
+  for(const c of CITIES){const q=P(c.x,c.z);
+   if(Math.hypot(q[0]-cx,q[1]-cy)>Math.max(W,H))continue;
+   const step=c[4]>=3?128:168;
+   ctx.strokeStyle='rgba(240,240,235,.75)';ctx.lineWidth=clamp(12*sc,2,12);
+   for(let o=-c[3];o<=c[3];o+=step){
+    const len=Math.sqrt(Math.max(0,c[3]*c[3]-o*o));
+    let a=P(c.x+o,c.z-len),b=P(c.x+o,c.z+len);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    a=P(c.x-len,c.z+o);b=P(c.x+len,c.z+o);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+   const names=STREET_NAMES[c[0]]||['الشارع الرئيسي','طريق '+c[0]];
+   ctx.fillStyle='#fff';ctx.font='bold 13px Tahoma';ctx.textAlign='center';
+   names.slice(0,6).forEach((n,i)=>{
+    const q2=P(c.x+(i-2.5)*step*0.9,c.z+(i%3-1)*step);
+    ctx.fillText(n,q2[0],q2[1]);});
+  }
+  for(const s of SHOPS){const q=P(s.x,s.z);
+   if(q[0]<-90||q[0]>W+90||q[1]<-40||q[1]>H+40)continue;
+   ctx.fillStyle=s.kind==='garage'?'#d8d8d8':(s.kind==='servees'?'#ffd24d':'#9fe8a8');
+   ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='11.5px Tahoma';ctx.textAlign='center';
+   ctx.fillText((s.kind==='garage'?'كراج: ':s.kind==='servees'?'سرفيس: ':'')+s.name,q[0],q[1]-10);}
+  for(const it of INTERIORS){const q=P(it.x,it.z);
+   ctx.fillStyle='#7dff9a';ctx.beginPath();ctx.arc(q[0],q[1],6,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='12px Tahoma';ctx.fillText(it.name,q[0],q[1]-11);}
+ }
+ /* مستوى 2: قرى ومحطات وأنفاق وجسور وكاميرات */
+ if(lvl===2){
+  for(const st of stations){const q=P(st.x,st.z);if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)continue;
+   ctx.fillStyle='#ffd24d';ctx.fillRect(q[0]-4,q[1]-4,8,8);}
+  for(const t of tunnels){const q=P(t.x,t.z);
+   ctx.fillStyle='#222';ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='11.5px Tahoma';ctx.fillText(t.name,q[0],q[1]-12);}
+  for(const b of bridges){const q=P(b.x,b.z);
+   ctx.fillStyle='#d8d8d8';ctx.fillRect(q[0]-8,q[1]-3,16,6);
+   ctx.fillStyle='#fff';ctx.font='11.5px Tahoma';ctx.fillText(b.name,q[0],q[1]-10);}
+  for(const cm of cameras){const q=P(cm.x,cm.z);if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)continue;
+   ctx.fillStyle='#ff9a8a';ctx.beginPath();ctx.arc(q[0],q[1],3.6,0,7);ctx.fill();}
+  ctx.fillStyle='rgba(15,15,17,.82)';ctx.fillRect(W/2-330,H-58,660,42);
+  ctx.fillStyle='#eee';ctx.font='13.5px Tahoma';ctx.textAlign='center';
+  ctx.fillText('مستوى المنطقة: قرى • محطات وقود صفراء • أنفاق • جسور • كاميرات حمراء',W/2,H-32);
+ }
+ /* مدن */
+ for(const c of CITIES){const q=P(c.x,c.z);
+  if(lvl===1&&c[4]<2)continue;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],c[4]>=3?6:4,0,7);ctx.fill();
+  ctx.strokeStyle='#333';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold '+(c[4]>=3?16:12.5)+'px Tahoma';ctx.textAlign='center';
+  ctx.fillText(c[0],q[0],q[1]-12);}
+ /* هدف: خط ومسافة ووقت */
+ const px=S.onFoot?S.px:S.x,pz=S.onFoot?S.pz:S.z;
+ const tgt=S.target||missionTarget();
+ if(tgt){const a=P(px,pz),b=P(tgt.x,tgt.z);
+  ctx.strokeStyle='#ffd24d';ctx.lineWidth=3.4;ctx.setLineDash([12,8]);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#ffd24d';ctx.beginPath();ctx.arc(b[0],b[1],9,0,7);ctx.fill();
+  ctx.strokeStyle='#7a4a12';ctx.lineWidth=2.4;ctx.stroke();
+  const km=Math.hypot(tgt.x-px,tgt.z-pz)/1000,roadKm=km*1.18;
+  ctx.fillStyle='rgba(15,15,17,.88)';ctx.fillRect(W/2-300,58,600,46);
+  ctx.fillStyle='#fff';ctx.font='bold 16.5px Tahoma';ctx.textAlign='center';
+  ctx.fillText('الهدف: '+km.toFixed(1)+'كم مستقيم • ~'+roadKm.toFixed(1)+'كم طريق • ~'+
+   Math.round(roadKm/120*60)+' دقيقة بمتوسط 120 كم/سا',W/2,87);}
+ /* لاعب */
+ const q=P(px,pz),ha=S.onFoot?S.pa:S.a;
+ ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(ha);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(-9,10);ctx.lineTo(9,10);
+ ctx.closePath();ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ /* عنوان المستوى */
+ ctx.fillStyle='rgba(15,15,17,.88)';ctx.fillRect(W/2-340,8,680,44);
+ ctx.fillStyle='#fff';ctx.font='bold 18px Tahoma';ctx.textAlign='center';
+ ctx.fillText('خريطة سوريا — مستوى '+lvl+'/3 '+
+  (lvl===1?'(سوريا كاملة: انقر لتحديد هدف)':lvl===2?'(منطقة: قرى/محطات/أنفاق/جسور)':'(مدينة: شوارع/محلات/كراجات/سرفيس)'),
+  W/2,37);
+ ctx.font='12.5px Tahoma';ctx.fillStyle='#ccc';
+ ctx.fillText('اسحب للتحريك • عجلة/قرص/＋− للتكبير • درعا-القامشلي '+ROUTE_KM.toFixed(1)+
+  'كم لعب ≈ '+ROUTE_MIN.toFixed(0)+' دقيقة بكروز 160 كم/سا',W/2,H-14);
+}
+/* ===== أفعال ===== */
+function nearestInterior(){let best=null,bd=1e18;
+ for(const it of INTERIORS){const d=dist2(it.x,it.z,S.px,S.pz);if(d<bd){bd=d;best=it;}}
+ return{it:best,d:Math.sqrt(bd)};}
+function toggleCar(){
+ if(S.interior)return;
+ if(!S.onFoot){S.onFoot=true;S.px=S.x-Math.cos(S.a)*3.4;S.pz=S.z-Math.sin(S.a)*3.4;
+  S.pa=S.a;S.speed=0;showMsg('نزلت من السيارة');beep(240,0.12,0.08);return;}
+ /* ركوب سيارتك أو سرقة مرور قريب */
+ if(dist2(S.x,S.z,S.px,S.pz)<90){S.onFoot=false;showMsg('ركبت '+CARS[S.carIdx][0]);beep(320,0.12,0.08);return;}
+ for(const t of traffic){if(dist2(t.x,t.z,S.px,S.pz)<70){
+  S.x=t.x;S.z=t.z;S.a=t.a;S.carIdx=t.type;S.onFoot=false;S.speed=0;S.gear=1;
+  t.d+=900;S.stars=clamp(S.stars+1,0,5);showMsg('سرقت سيارة! الشرطة وراك');
+  if(curMission().type==='steal')reward(220);refreshMenu();return;}}
+ showMsg('قرّب من سيارة للركوب');
+}
+function contextAction(){
+ if(S.interior){
+  if(S.pz>12){const it=S.interior;S.interior=null;S.px=it.x;S.pz=it.z+30;S.onFoot=true;
+   showMsg('طلعت من '+it.name);return;}
+  if(dist2(S.px,S.pz,0,-4)<36){doInteriorAction();return;}
+  showMsg('روح للعلامة الصفراء أو باب الخروج');return;
+ }
+ if(S.onFoot){const{it,d}=nearestInterior();
+  if(d<42){S.interior=it;S.px=0;S.pz=13;S.pa=0;S.camYaw=0;
+   showMsg('دخلت '+it.name+' — '+it.act+' عند العلامة');return;}}
+ else{const{it,d}=nearestInterior();
+  if((it.id==='wash'||it.id==='paint')&&dist2(it.x,it.z,S.x,S.z)<70*70){
+   if(S.money<it.price){showMsg('ما معك كفاية');return;}
+   S.money-=it.price;
+   if(it.id==='wash'){S.damage=clamp(S.damage-35,0,100);S.stars=Math.max(0,S.stars-1);}
+   else{S.damage=0;S.stars=0;CARS[S.carIdx][1]=[120+Math.random()*120,80+Math.random()*120,80+Math.random()*120];}
+   showMsg(it.name+': تم');return;}}
+ showMsg(S.onFoot?'قرّب من باب أخضر للدخول':'انزل عند باب أخضر');
+}
+function doInteriorAction(){
+ const it=S.interior;
+ if(S.money<it.price){showMsg('ما معك '+it.price+' ليرة');return;}
+ S.money-=it.price;
+ if(it.id==='gym'){S.muscle=clamp(S.muscle+8,0,100);S.health=clamp(S.health+6,0,100);showMsg('تمرنت! عضلات '+Math.round(S.muscle));}
+ else if(it.id==='food'){S.hunger=100;S.health=clamp(S.health+18,0,100);showMsg('شبعت!');}
+ else if(it.id==='wash'){S.damage=clamp(S.damage-35,0,100);S.stars=Math.max(0,S.stars-1);showMsg('السيارة نظيفة');}
+ else if(it.id==='paint'){S.damage=0;S.stars=0;
+  CARS[S.carIdx][1]=[120+Math.random()*120,80+Math.random()*120,80+Math.random()*120];showMsg('لون جديد وتصليح كامل');}
+ else if(it.id==='home'){S.time=7.5;S.health=100;S.hunger=clamp(S.hunger+25,0,100);saveGame();showMsg('نمت لين الصبح وحفظت');}
+ else{S.money+=45;S.health=clamp(S.health+5,0,100);showMsg('ساعدت الجار +45 ليرة');}
+ beep(760,0.16,0.09);
+ const m=curMission();
+ if(m.type==='interior'&&m.id===it.id)reward(200);
+ saveGame();
+}
+function doService(){
+ const{st,d}=nearestStation();
+ if(d>130){showMsg('أقرب محطة على '+Math.round(d)+'م');return;}
+ if(S.money<50){showMsg('الخدمة 50 ليرة');return;}
+ S.money-=50;S.fuel=100;S.damage=0;saveGame();
+ showMsg(st.name+': بنزين وتصليح وحفظ');beep(660,0.18,0.09);
+}
+function callTow(){if(S.money<50){showMsg('السطحة 50 ليرة');return;}
+ S.money-=50;const c=CITIES.reduce((a,v)=>dist2(v.x,v.z,S.x,S.z)<dist2(a.x,a.z,S.x,S.z)?v:a,CITIES[0]);
+ S.x=c.x+60;S.z=c.z+260;S.speed=0;S.damage=clamp(S.damage-30,0,100);
+ showMsg('السطحة وصلتك '+c[0]);}
+function doHorn(){S.hornT=1.4;beep(392,0.42,0.16);beep(494,0.42,0.12);
+ if(curMission().type==='horn'&&!S.onFoot)reward(150);}
+function toggleMap(open){
+ S.mapOpen=open===undefined?!S.mapOpen:open;
+ document.body.classList.toggle('mapopen',S.mapOpen);
+ if(S.mapOpen){S.mapCX=S.onFoot?S.px:S.x;S.mapCZ=S.onFoot?S.pz:S.z;
+  if(!S.target)S.mapScale=0.012;}
+}
+/* ===== إدخال ===== */
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();keys[k]=true;
+ if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+ if(S.mode!=='play')return;
+ if(k==='e'||k==='+'||k==='=')shiftGear(1);
+ if(k==='q'||k==='-'||k==='_')shiftGear(-1);
+ if(k==='r'&&S.manual){const i=GEAR_SEQ.indexOf(S.gear);shiftGear(-i);}
+ if(k==='f')toggleCar();
+ if(k==='y'||k==='enter')contextAction();
+ if(k==='c'){S.camMode=(S.camMode+1)%3;showMsg(['كاميرا شخص ثالث','كاميرا داخلية','كاميرا علوية'][S.camMode]);}
+ if(k==='m')toggleMap();
+ if(k==='h')doHorn();
+ if(k==='l'){S.lights=!S.lights;showMsg('اللمبات '+(S.lights?'شغالة':'مطفية'));}
+ if(k==='g')doService();
+ if(k==='t')callTow();
+ if(k==='escape'&&S.mapOpen)toggleMap(false);
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;
+ touchIn.gas=touchIn.brk=touchIn.hb=0;});
+function bindHold(id,prop){const el=document.getElementById(id);
+ const on=e=>{e.preventDefault();touchIn[prop]=1;el.classList.add('on');};
+ const off=e=>{e.preventDefault();touchIn[prop]=0;el.classList.remove('on');};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);
+ el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);}
+function bindTap(id,fn){const el=document.getElementById(id);
+ el.addEventListener('pointerdown',e=>{e.preventDefault();fn();});}
+bindHold('btnGas','gas');bindHold('btnBrk','brk');bindHold('btnHB','hb');
+bindTap('btnAct',contextAction);bindTap('btnExit',toggleCar);
+bindTap('btnHorn',doHorn);bindTap('btnMap',()=>toggleMap());
+bindTap('btnCam',()=>{S.camMode=(S.camMode+1)%3;});
+bindTap('btnTech',()=>{S.tech=!S.tech;});
+bindTap('btnGearUp',()=>shiftGear(1));bindTap('btnGearDn',()=>shiftGear(-1));
+bindTap('mapPlus',()=>{S.mapScale=clamp(S.mapScale*1.6,0.006,1.6);});
+bindTap('mapMinus',()=>{S.mapScale=clamp(S.mapScale/1.6,0.006,1.6);});
+bindTap('mapLevel',()=>{const l=mapLevel();
+ S.mapScale=l===1?0.14:(l===2?0.85:0.012);
+ if(l===2){S.mapCX=S.onFoot?S.px:S.x;S.mapCZ=S.onFoot?S.pz:S.z;}});
+bindTap('mapClose',()=>toggleMap(false));
+/* عصا تحكم */
+(function(){const joy=document.getElementById('joy'),knob=document.getElementById('joyKnob');
+ let id=null;
+ const move=e=>{if(e.pointerId!==id)return;const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+  touchIn.joyX=dx;touchIn.joyY=dy;
+  knob.style.transform=`translate(${dx*36}px,${dy*36}px)`;};
+ joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);move(e);});
+ joy.addEventListener('pointermove',move);
+ const end=e=>{if(e.pointerId!==id)return;id=null;touchIn.joyX=touchIn.joyY=0;knob.style.transform='';};
+ joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);})();
+/* سحب كاميرا / خريطة + قرص تكبير */
+(function(){let drag=null;const pointers=new Map();let pinchD=0;
+ cv.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  drag={x:e.clientX,y:e.clientY,moved:0,t:performance.now()};
+  if(pointers.size===2){const p=[...pointers.values()];
+   pinchD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);}});
+ cv.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  const prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(S.mapOpen&&pointers.size===2){const p=[...pointers.values()];
+   const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+   if(pinchD>0)S.mapScale=clamp(S.mapScale*d/pinchD,0.006,1.6);
+   pinchD=d;if(drag)drag.moved+=30;return;}
+  if(!drag)return;
+  const dx=e.clientX-prev[0],dy=e.clientY-prev[1];
+  drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(S.mapOpen){S.mapCX-=dx/S.mapScale;S.mapCZ-=dy/S.mapScale;}
+  else if(S.mode==='play'){S.camYaw+=dx*0.0055;
+   S.camPitch=clamp(S.camPitch+dy*0.004,-0.95,0.45);S.camHold=2.6;}
+ });
+ const up=e=>{pointers.delete(e.pointerId);
+  if(drag&&S.mapOpen&&drag.moved<9&&performance.now()-drag.t<450){
+   const wx=S.mapCX+(e.clientX-W/2)/S.mapScale,wz=S.mapCZ+(e.clientY-H/2)/S.mapScale;
+   S.target={x:wx,z:wz};showMsg('تحدد الهدف على الخريطة');}
+  if(pointers.size===0)drag=null;};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();
+  if(S.mapOpen)S.mapScale=clamp(S.mapScale*(e.deltaY<0?1.18:0.85),0.006,1.6);
+  else S.camDist=clamp(S.camDist+(e.deltaY<0?-1.4:1.4),7,22);},{passive:false});
+})();
+/* ===== قائمة ===== */
+function refreshMenu(){
+ document.getElementById('carname').textContent=CARS[S.carIdx][0];
+ document.getElementById('carinfo').textContent=CARS[S.carIdx][3]+' • سرعة قصوى '+CARS[S.carIdx][2]+
+  ' كم/سا • درعا-القامشلي '+ROUTE_KM.toFixed(1)+'كم لعب ≈ '+ROUTE_MIN.toFixed(0)+' دقيقة بكروز 160';
+ document.getElementById('optManual').classList.toggle('on',S.manual);
+ document.getElementById('optAuto').classList.toggle('on',!S.manual);
+ document.getElementById('optQuality').textContent='جودة: '+(S.quality>=2?'عالية':'خفيفة');
+ document.getElementById('optQuality').classList.toggle('on',S.quality>=2);
+ document.getElementById('optSound').textContent='الصوت: '+(S.sound?'شغال':'مطفي');
+ document.getElementById('optSound').classList.toggle('on',S.sound);
+ document.getElementById('optTouch').textContent='الأزرار: '+(S.touch?'شغالة':'مطفية');
+ document.getElementById('optTouch').classList.toggle('on',S.touch);
+}
+document.getElementById('carPrev').onclick=()=>{S.carIdx=(S.carIdx+CARS.length-1)%CARS.length;refreshMenu();};
+document.getElementById('carNext').onclick=()=>{S.carIdx=(S.carIdx+1)%CARS.length;refreshMenu();};
+document.getElementById('optManual').onclick=()=>{S.manual=true;S.gear=1;refreshMenu();};
+document.getElementById('optAuto').onclick=()=>{S.manual=false;refreshMenu();};
+document.getElementById('optQuality').onclick=()=>{S.quality=S.quality>=2?1:2;refreshMenu();};
+document.getElementById('optSound').onclick=()=>{S.sound=!S.sound;refreshMenu();};
+document.getElementById('optTouch').onclick=()=>{S.touch=!S.touch;
+ document.body.classList.toggle('no-touch',!S.touch);refreshMenu();};
+document.getElementById('btnStart').onclick=()=>{
+ document.getElementById('menu').style.display='none';
+ document.body.classList.add('playing');
+ S.mode='play';audioInit();loadGame();spawnBots();
+ showMsg('هلا معكم MEM.SYR — ابدأ من حمص، افتح الخريطة M لسوريا كاملة');
+};
+loadGame();spawnBots();refreshMenu();
+/* خلفية قائمة: حمص */
+S.camYaw=0.5;
+let lastT=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+ if(document.hidden)return;
+ if(S.mode==='play'&&!S.mapOpen)update(dt);
+ else if(S.mode==='menu'){S.camYaw+=dt*0.05;S.time=10.5;}
+ render();
+}
+requestAnimationFrame(frame);
+/* واجهة اختبار/محاكاة */
+window.GTA={S,CITIES,ROADS,RIVERS,PEAKS,INTERIORS,stations,cameras,tunnels,bridges,
+ buildings,trees,poles,SHOPS,ROUTE_KM,ROUTE_MIN,ll,toLL,groundY,inSyria,coastLon,
+ roadPoint,update,render,shiftGear,gearLabel,calcRPM,mapLevel,toggleMap,toggleCar,
+ contextAction,doHorn,doService,missionTarget,curMission,minimapRadius,erosion,
+ checkBorder,spawnBots,get traffic(){return traffic;},get peds(){return peds;},
+ get police(){return police;},keys,touchIn,drawFullMap,drawMinimap};
+</script></body></html>
