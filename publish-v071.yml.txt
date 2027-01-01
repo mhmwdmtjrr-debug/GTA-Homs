@@ -1,0 +1,24 @@
+name: Publish v0.7.1 release
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/release-ready-v071"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble assets from base64 chunks
+        run: |
+          cat chunks/apk/*.b64 | base64 -d > GTA-Homs-v0.7.1.apk
+          cat chunks/icon/*.b64 | base64 -d > hara-zaytoun-icon.png
+          sha256sum -c SHA256SUMS.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.7.1 GTA-Homs-v0.7.1.apk hara-zaytoun-icon.png \
+            --title "حارة زيتون v0.7.1 — Godot" --notes-file RELEASE-v0.7.1.md

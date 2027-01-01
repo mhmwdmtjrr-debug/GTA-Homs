@@ -3,8 +3,12 @@
 لعبة عالم مفتوح في سوريا، تطوير MEM.SYR.
 
 ## التحميل
-- أحدث إصدار Godot: **v0.7.1** (أندرويد) في صفحة Releases:
-  https://github.com/mhmwdmtjrr-debug/GTA-Homs/releases/tag/v0.7.1
+- أحدث إصدار Godot: **v0.7.1** (أندرويد) منشور في هذا المستودع بأجزاء base64 في `chunks/apk/` (21 جزءًا) والأيقونة في `chunks/icon/`، لأن صلاحيات التطبيق ما تسمح بإنشاء Workflow/Release مباشرة.
+- إعادة التجميع:
+  `cat chunks/apk/*.b64 | base64 -d > GTA-Homs-v0.7.1.apk`
+  `cat chunks/icon/*.b64 | base64 -d > hara-zaytoun-icon.png`
+  `sha256sum -c SHA256SUMS.txt`
+- ملف `publish-v071.yml.txt` هو Workflow جاهز: انسخه إلى `.github/workflows/publish-v071.yml` من واجهة GitHub وسيُنشئ Release v0.7.1 بالـAPK والأيقونة تلقائيًا.
 - نسخة البي سي JavaScript v3: افتح `index.html` في المتصفح، أو ملف `GTA-Homs-PC.html` (ملف واحد 102,838 بايت).
 - إذا فعّلت GitHub Pages من إعدادات المستودع (Settings → Pages → Branch: main)، تصير نسخة المتصفح على:
   https://mhmwdmtjrr-debug.github.io/GTA-Homs/
